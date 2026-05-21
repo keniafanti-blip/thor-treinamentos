@@ -1,0 +1,1934 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>THOR – Gestão de Treinamentos · TN 17</title>
+<style>
+:root{--bg:#0f1117;--s1:#1a1d27;--s2:#22263a;--bo:#2e3348;--ac:#f5a623;--bl:#3b82f6;--gn:#22c55e;--rd:#ef4444;--yl:#eab308;--mu:#7c859e;--tx:#e8ecf4}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--tx);font-family:system-ui,sans-serif;font-size:14px;min-height:100vh}
+/* HEADER */
+.hdr{background:linear-gradient(135deg,#1a1d27,#0f1117);border-bottom:2px solid var(--ac);padding:13px 22px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 4px 20px rgba(0,0,0,.5);flex-wrap:wrap;gap:10px}
+.logo{font-weight:800;font-size:22px;color:var(--ac);letter-spacing:-1px}
+.sub{color:var(--mu);font-size:11px;font-family:monospace;margin-top:1px}
+/* TABS */
+.tabs{display:flex;gap:2px;padding:12px 22px 0;background:var(--bg);border-bottom:1px solid var(--bo);overflow-x:auto;white-space:nowrap}
+.tab{padding:9px 16px;cursor:pointer;border-radius:8px 8px 0 0;font-weight:600;font-size:12px;color:var(--mu);background:transparent;border:none;transition:all .15s;white-space:nowrap}
+.tab:hover{color:var(--tx);background:var(--s1)}
+.tab.on{color:var(--ac);background:var(--s1);border-bottom:2px solid var(--ac)}
+/* PAGES */
+.pg{display:none}.pg.on{display:block}
+.content{padding:18px 22px}
+/* CARDS */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin-bottom:18px}
+.card{background:var(--s1);border:1px solid var(--bo);border-radius:10px;padding:14px}
+.cl{font-size:10px;color:var(--mu);text-transform:uppercase;letter-spacing:1px;font-family:monospace;margin-bottom:4px}
+.cv{font-weight:800;font-size:26px}
+/* TOOLBAR */
+.tb{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;align-items:center}
+input.si,select.se{background:var(--s1);border:1px solid var(--bo);border-radius:8px;padding:8px 12px;color:var(--tx);font-size:13px;outline:none}
+input.si{flex:1;min-width:180px}
+input.si:focus,select.se:focus{border-color:var(--bl)}
+select.se{min-width:130px;cursor:pointer}
+/* BUTTONS */
+.btn{padding:8px 16px;border-radius:8px;font-weight:600;font-size:12px;cursor:pointer;border:none;display:inline-flex;align-items:center;gap:5px;transition:opacity .15s}
+.bp{background:var(--ac);color:#000}.bp:hover{opacity:.85}
+.bd{background:var(--rd);color:#fff}.bd:hover{opacity:.85}
+.bs{background:var(--s2);color:var(--tx);border:1px solid var(--bo)}.bs:hover{background:var(--bo)}
+.sm{padding:4px 9px!important;font-size:11px!important;border-radius:6px!important}
+/* TABLE */
+.tw{background:var(--s1);border:1px solid var(--bo);border-radius:10px;overflow:hidden}
+.tw-x{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:480px}
+th{background:var(--s2);padding:9px 12px;text-align:left;font-size:10px;color:var(--mu);text-transform:uppercase;letter-spacing:.8px;font-family:monospace;white-space:nowrap}
+td{padding:9px 12px;border-top:1px solid var(--bo);font-size:12px;vertical-align:middle}
+tr:hover td{background:rgba(255,255,255,.015)}
+/* BADGES */
+.bdg{display:inline-block;padding:2px 9px;border-radius:20px;font-size:10px;font-weight:700;font-family:monospace}
+.gn{background:rgba(34,197,94,.15);color:var(--gn);border:1px solid rgba(34,197,94,.3)}
+.yl{background:rgba(234,179,8,.15);color:var(--yl);border:1px solid rgba(234,179,8,.3)}
+.rd{background:rgba(239,68,68,.15);color:var(--rd);border:1px solid rgba(239,68,68,.3)}
+.mu{background:rgba(124,133,158,.15);color:var(--mu);border:1px solid rgba(124,133,158,.3)}
+.bl{background:rgba(59,130,246,.15);color:var(--bl);border:1px solid rgba(59,130,246,.3)}
+.ac{background:rgba(245,166,35,.15);color:var(--ac);border:1px solid rgba(245,166,35,.3)}
+/* PAGER */
+.pgr{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--s2);border-top:1px solid var(--bo);font-size:11px;color:var(--mu)}
+.pgr-btns{display:flex;gap:6px;margin-left:auto}
+.pb{padding:3px 10px;border-radius:6px;background:var(--s1);border:1px solid var(--bo);color:var(--tx);cursor:pointer;font-size:11px}
+.pb:disabled{opacity:.35;cursor:not-allowed}
+/* MODAL */
+.ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:200;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.ov.on{display:flex}
+.modal{background:var(--s1);border:1px solid var(--bo);border-radius:14px;padding:24px;width:92%;max-width:520px;max-height:92vh;overflow-y:auto;animation:mIn .18s ease}
+@keyframes mIn{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
+.mtit{font-weight:800;font-size:17px;color:var(--ac);margin-bottom:18px}
+.fg{display:flex;flex-direction:column;gap:5px;margin-bottom:13px}
+.fg label{font-size:11px;color:var(--mu);font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.fc{background:var(--s2);border:1px solid var(--bo);border-radius:8px;padding:8px 11px;color:var(--tx);font-size:13px;outline:none;width:100%}
+.fc:focus{border-color:var(--bl)}
+.fr2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mact{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
+/* TOAST */
+.tc{position:fixed;top:80px;right:20px;z-index:300;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{background:var(--s1);border:1px solid var(--bo);border-radius:8px;padding:11px 16px;font-size:13px;min-width:230px;box-shadow:0 4px 20px rgba(0,0,0,.4);pointer-events:auto}
+/* MISC */
+.empty{text-align:center;padding:40px;color:var(--mu);font-size:13px}
+.banner{padding:10px 14px;border-radius:8px;font-size:12px;margin-bottom:14px;line-height:1.5}
+
+/* DROPDOWN CUSTOMIZADO DE FUNÇÕES */
+.fd-wrap{position:relative;width:100%}
+.fd-input{background:var(--s2);border:1px solid var(--bo);border-radius:8px;padding:8px 32px 8px 11px;color:var(--tx);font-size:13px;outline:none;width:100%;cursor:pointer}
+.fd-input:focus{border-color:var(--bl)}
+.fd-arrow{position:absolute;right:10px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--mu)}
+.fd-list{position:absolute;top:calc(100% + 4px);left:0;right:0;background:var(--s1);border:1px solid var(--bo);border-radius:8px;z-index:500;max-height:240px;overflow-y:auto;box-shadow:0 8px 24px rgba(0,0,0,.5);display:none}
+.fd-list.open{display:block}
+.fd-search{padding:8px 10px;border-bottom:1px solid var(--bo);position:sticky;top:0;background:var(--s1)}
+.fd-search input{width:100%;background:var(--s2);border:1px solid var(--bo);border-radius:6px;padding:6px 10px;color:var(--tx);font-size:12px;outline:none}
+.fd-search input:focus{border-color:var(--bl)}
+.fd-opt{padding:8px 12px;font-size:12px;cursor:pointer;border-bottom:1px solid rgba(46,51,72,.3)}
+.fd-opt:hover{background:var(--s2)}
+.fd-opt.hidden{display:none}
+.fd-empty{padding:10px 12px;font-size:12px;color:var(--mu);text-align:center;font-style:italic}
+.fd-new{padding:10px 12px;font-size:12px;color:var(--ac);cursor:pointer;font-weight:600;border-top:1px solid var(--bo)}
+.fd-new:hover{background:rgba(245,166,35,.1)}
+
+
+/* IMPRESSÃO */
+@media print {
+  body > *:not(#printArea) { display:none!important; }
+  #printArea { display:block!important; }
+}
+#printArea {
+  display:none;
+  position:fixed;inset:0;background:#fff;z-index:9999;overflow:auto;padding:28px;
+  font-family:Arial,sans-serif;font-size:12px;color:#222;
+}
+#printArea h1{font-size:18px;margin-bottom:2px}
+#printArea h2{font-size:12px;color:#555;font-weight:normal;margin-bottom:6px}
+#printArea .info{font-size:11px;color:#777;margin-bottom:20px;padding-bottom:10px;border-bottom:2px solid #f5a623}
+#printArea table{width:100%;border-collapse:collapse;margin-top:8px}
+#printArea th{background:#1a1d27;color:#fff;padding:8px 10px;text-align:left;font-size:11px}
+#printArea td{padding:7px 10px;border-bottom:1px solid #ddd;font-size:12px}
+#printArea tr:nth-child(even) td{background:#f9f9f9}
+#printArea .ve{color:#c00;font-weight:bold}
+#printArea .av{color:#884400;font-weight:700}
+#printArea .pe{color:#555}
+#printArea .print-bar{
+  position:sticky;top:0;background:#f5a623;color:#000;padding:10px 16px;
+  display:flex;align-items:center;gap:12px;font-weight:700;margin-bottom:16px;
+  border-radius:0 0 8px 8px;z-index:10;
+}
+#printArea .print-bar button{
+  background:#1a1d27;color:#fff;border:none;padding:7px 16px;
+  border-radius:6px;cursor:pointer;font-weight:700;font-size:12px;
+}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--bo);border-radius:3px}
+.conf-box{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--s1);border:1px solid var(--bo);border-radius:12px;padding:16px 22px;z-index:400;box-shadow:0 8px 32px rgba(0,0,0,.5);display:none;align-items:center;gap:16px;font-size:13px;animation:mIn .18s ease;white-space:nowrap}
+.conf-box.on{display:flex}
+@media(max-width:620px){.fr2{grid-template-columns:1fr}.hdr{padding:10px 14px}.content{padding:12px 14px}}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div>
+    <div class="logo">🏗 THOR</div>
+    <div class="sub">GESTÃO DE TREINAMENTOS · NRs &amp; CAPACITAÇÕES · TN 17</div>
+  </div>
+  <div id="hdrSt" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"></div>
+</div>
+
+<div class="tabs" id="tabBar">
+  <button class="tab on"  onclick="goTab(0)">📊 Dashboard</button>
+  <button class="tab"     onclick="goTab(1)">👷 Colaboradores</button>
+  <button class="tab"     onclick="goTab(2)">📚 Cursos</button>
+  <button class="tab"     onclick="goTab(3)">🔧 Funções Obrigatórias</button>
+  <button class="tab"     onclick="goTab(4)">🎯 Visão por Curso</button>
+  <button class="tab"     onclick="goTab(5)">📋 Registros</button>
+  <button class="tab"     onclick="goTab(6)">⚠️ Vencimentos</button>
+</div>
+
+<div class="tc" id="toastC"></div>
+
+<div class="content">
+
+<div class="pg on" id="pg0">
+  <div class="cards" id="dCards"></div>
+  <div class="tw tw-x" id="dTable"></div>
+</div>
+
+<div class="pg" id="pg1">
+  <div class="tb">
+    <input class="si" id="sColab" placeholder="🔍 Nome, função ou setor..." oninput="rColab()">
+    <select class="se" id="fSit"   onchange="rColab()"><option value="">Todas situações</option><option>Ativo</option><option>Afastado</option><option>PJ</option></select>
+    <select class="se" id="fSet"   onchange="rColab()"><option value="">Todos os setores</option></select>
+    <button class="btn bp" onclick="oColab(-1)">+ Novo</button>
+  </div>
+  <div class="tw tw-x">
+    <table><thead><tr><th>NOME</th><th>FUNÇÃO</th><th>SETOR</th><th>C.CUSTO</th><th>ADMISSÃO</th><th>SITUAÇÃO</th><th></th></tr></thead>
+    <tbody id="tbColab"></tbody></table>
+    <div class="pgr" id="pgColab"></div>
+  </div>
+</div>
+
+<div class="pg" id="pg2">
+  <div class="tb">
+    <input class="si" id="sCurso" placeholder="🔍 Buscar curso..." oninput="rCurso()">
+    <button class="btn bp" onclick="oCurso(-1)">+ Novo Curso</button>
+  </div>
+  <div class="tw tw-x">
+    <table><thead><tr><th>CURSO</th><th>VALIDADE</th><th>TIPO</th><th>REGISTROS</th><th></th></tr></thead>
+    <tbody id="tbCurso"></tbody></table>
+    <div class="pgr" id="pgCurso"></div>
+  </div>
+</div>
+
+<div class="pg" id="pg3">
+  <div style="background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.3);border-radius:8px;padding:10px 14px;margin-bottom:12px;font-size:12px;color:var(--tx)">
+    🔄 <strong>Herança automática:</strong> as funções obrigatórias de um curso base são aplicadas automaticamente à sua reciclagem. Cadastre apenas nos cursos base.
+  </div>
+  <div class="tb">
+    <input class="si" id="sFO" placeholder="🔍 Buscar curso ou função..." oninput="rFO()">
+    <select class="se" id="fFOC" onchange="rFO()"><option value="">Todos os cursos</option></select>
+    <button class="btn bp" onclick="oFO()">+ Vincular</button>
+  </div>
+  <div class="tw tw-x">
+    <table><thead><tr><th>CURSO</th><th>FUNÇÃO OBRIGATÓRIA</th><th>COLABORADORES ATIVOS</th><th></th></tr></thead>
+    <tbody id="tbFO"></tbody></table>
+  </div>
+</div>
+
+<div class="pg" id="pg4">
+  <div class="tb">
+    <select class="se" id="selVC" onchange="rVisao()" style="flex:1;min-width:260px"><option value="">Selecione um curso...</option></select>
+    <button class="btn bs" id="btnRel" onclick="printRel()" style="display:none">🖨 Relatório de Convocação</button>
+  </div>
+  <div id="visaoC"></div>
+</div>
+
+<div class="pg" id="pg5">
+  <div class="tb">
+    <input class="si" id="sReg" placeholder="🔍 Colaborador ou curso..." oninput="rReg()">
+    <select class="se" id="fRC" onchange="rReg()"><option value="">Todos os cursos</option></select>
+    <select class="se" id="fRS" onchange="rReg()"><option value="">Todos os status</option><option>EM DIA</option><option>A VENCER</option><option>VENCIDO</option></select>
+    <button class="btn bp" onclick="oReg(-1)">+ Registrar</button>
+  </div>
+  <div class="tw tw-x">
+    <table><thead><tr><th>COLABORADOR</th><th>TREINAMENTO</th><th>REALIZAÇÃO</th><th>VENCIMENTO</th><th>STATUS</th><th>INSTRUTOR</th><th></th></tr></thead>
+    <tbody id="tbReg"></tbody></table>
+    <div class="pgr" id="pgReg"></div>
+  </div>
+</div>
+
+<div class="pg" id="pg6">
+  <div class="tb" style="margin-bottom:14px">
+    <select class="se" id="fVencCurso" onchange="rVenc()" style="flex:1;min-width:220px"><option value="">Todos os cursos</option></select>
+    <select class="se" id="fVencStatus" onchange="rVenc()">
+      <option value="">Vencidos + A Vencer</option>
+      <option value="VENCIDO">Apenas Vencidos</option>
+      <option value="A VENCER">Apenas A Vencer</option>
+    </select>
+    <button class="btn bs" id="btnVencRel" onclick="printRelVenc()" style="display:none">🖨 Relatório de Convocação</button>
+  </div>
+  <div id="vencC"></div>
+</div>
+
+</div>
+
+<!-- MODAL COLABORADOR -->
+<div class="ov" id="mC" onclick="if(event.target===this)cm('mC')">
+<div class="modal">
+  <div class="mtit" id="mCT">Colaborador</div>
+  <div class="fg"><label>Nome *</label><input class="fc" id="cNome"></div>
+  <div class="fr2">
+    <div class="fg"><label>Função *</label><input class="fc" id="cFunc" list="lFunc"><datalist id="lFunc"></datalist></div>
+    <div class="fg"><label>Situação</label><select class="fc" id="cSit"><option>Ativo</option><option>Afastado</option><option>PJ</option></select></div>
+  </div>
+  <div class="fr2">
+    <div class="fg"><label>CBO</label><input class="fc" id="cCBO"></div>
+    <div class="fg"><label>C.Custo</label><input class="fc" id="cCC"></div>
+  </div>
+  <div class="fr2">
+    <div class="fg"><label>Setor</label><input class="fc" id="cSet"></div>
+    <div class="fg"><label>Admissão</label><input class="fc" type="date" id="cAdm"></div>
+  </div>
+  <div class="fg"><label>Observações</label><input class="fc" id="cObs"></div>
+  <div class="mact"><button class="btn bs" onclick="cm('mC')">Cancelar</button><button class="btn bp" onclick="svColab()">Salvar</button></div>
+</div></div>
+
+<!-- MODAL CURSO -->
+<div class="ov" id="mCu" onclick="if(event.target===this)cm('mCu')">
+<div class="modal">
+  <div class="mtit" id="mCuT">Curso</div>
+  <div class="fg"><label>Nome do Curso *</label><input class="fc" id="cuNome"></div>
+  <div class="fr2">
+    <div class="fg"><label>Validade (anos) *</label><input class="fc" type="number" min="1" max="20" id="cuVal"></div>
+    <div class="fg"><label>É reciclagem de (curso base)</label>
+      <select class="fc" id="cuBase"><option value="">Não é reciclagem</option></select>
+    </div>
+  </div>
+  <div class="mact"><button class="btn bs" onclick="cm('mCu')">Cancelar</button><button class="btn bp" onclick="svCurso()">Salvar</button></div>
+</div></div>
+
+<!-- MODAL FO -->
+<div class="ov" id="mFO" onclick="if(event.target===this)cm('mFO')">
+<div class="modal">
+  <div class="mtit">Vincular Função ao Curso</div>
+  <div class="fg"><label>Curso *</label><select class="fc" id="foC"><option value="">Selecione...</option></select></div>
+  <div class="fg">
+    <label>Função * <span style="color:var(--mu);font-size:10px;font-weight:400">(selecione ou digite uma nova)</span></label>
+    <div class="fd-wrap" id="fdWrap">
+      <input class="fd-input" id="foF" readonly placeholder="Selecione ou digite uma função..." onclick="toggleFD()">
+      <span class="fd-arrow">▾</span>
+      <div class="fd-list" id="fdList">
+        <div class="fd-search"><input type="text" id="fdSearch" placeholder="🔍 Buscar função..." oninput="filterFD(this.value)" onclick="event.stopPropagation()"></div>
+        <div id="fdOpts"></div>
+      </div>
+    </div>
+  </div>
+  <div class="mact"><button class="btn bs" onclick="cm('mFO')">Cancelar</button><button class="btn bp" onclick="svFO()">Salvar</button></div>
+</div></div>
+
+<!-- MODAL REGISTRO -->
+<div class="ov" id="mR" onclick="if(event.target===this)cm('mR')">
+<div class="modal">
+  <div class="mtit" id="mRT">Registrar Curso</div>
+  <div class="fg"><label>Colaborador *</label><select class="fc" id="rCol"><option value="">Selecione...</option></select></div>
+  <div class="fg"><label>Treinamento *</label><select class="fc" id="rCur" onchange="rAutoVal()"><option value="">Selecione...</option></select></div>
+  <div class="fr2">
+    <div class="fg"><label>Data de Realização *</label><input class="fc" type="date" id="rData" onchange="rCalcV()"></div>
+    <div class="fg"><label>Validade (anos)</label><input class="fc" type="number" min="1" id="rVal" onchange="rCalcV()"></div>
+  </div>
+  <div class="fg"><label>Data de Vencimento</label><input class="fc" type="date" id="rVenc"></div>
+  <div class="fg"><label>Instrutor / Entidade</label><input class="fc" id="rInst"></div>
+  <div class="fg"><label>Observações</label><input class="fc" id="rObs"></div>
+  <div class="mact"><button class="btn bs" onclick="cm('mR')">Cancelar</button><button class="btn bp" onclick="svReg()">Salvar</button></div>
+</div></div>
+
+<!-- CONFIRM BOX -->
+<div class="conf-box" id="confBox">
+  <span id="confMsg"></span>
+  <div style="display:flex;gap:8px">
+    <button class="btn bs sm" onclick="confResp(false)">Cancelar</button>
+    <button class="btn bd sm" onclick="confResp(true)">Confirmar</button>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+// DADOS DA PLANILHA
+// ═══════════════════════════════════════════
+const INIT = {"colaboradores":[{"FUNCIONARIO":"FLAVIO SILVA DO NASCIMENTO","FUNCAO":"AJUDANTE","CBO":"784205","CCUSTO":"10101","SETOR":"CORTE A FIO JAZIDA","ADMISSAO":"2026-03-16","SITUACAO":"Ativo","OBSERVACOES":""},{"FUNCIONARIO":"HELENO BEZERRA DO NASCIMENTO","FUNCAO":"OP. DE MAQ. PERFURADORA III","CBO":"711225","CCUSTO":"10101","SETOR":"CORTE A FIO JAZIDA","ADMISSAO":"2014-12-15","SITUACAO":"Ativo","OBSERVACOES":""},{"FUNCIONARIO":"JOSE CLEMENTINO DOS SANTOS","FUNCAO":"ENC. DE EXTRACAO III","CBO":"710120","CCUSTO":"10101","SETOR":"CORTE A FIO JAZIDA","ADMISSAO":"2019-10-15","SITUACAO":"Ativo","OBSERVACOES":""},{"FUNCIONARIO":"JOSE EDEILSON DA SILVA LOPES","FUNCAO":"OP. DE MAQ. PERFURADORA III","CBO":"711225","CCUSTO":"10101","SETOR":"CORTE A FIO JAZIDA","ADMISSAO":"2024-03-04","SITUACAO":"Ativo","OBSERVACOES":""},{"FUNCIONARIO":"JOSEAN BEZERRA DOS SANTOS","FUNCAO":"OP. DE MAQ. PERFURADORA III","CBO":"711225","CCUSTO":"10101","SETOR":"CORTE A FIO JAZIDA","ADMISSAO":"2018-07-02","SITUACAO":"Ativo","OBSERVACOES":""},{"FUNCIONARIO":"JOSINALDO SANTOS DO NASCIMENTO","FUNCAO":"OP. DE MAQUINA FIO I","CBO":"711110","CCUSTO":"10101","SETOR":"CORTE A FIO JAZIDA","ADMISSAO":"2024-04-15","SITUACAO":"Ativo","OBSERVACOES":""},{"FUNCIONARIO":"LUCAS MATHEUS SANTOS DA COSTA","FUNCAO":"OP. DE MAQ.PERFURADORAI","CBO":"711225","CCUSTO":"10101","SETOR":"CORTE A FIO JAZIDA","ADMISSAO":"2024-03-04","SITUACAO":"Ativo","OBSERVACOES":""},{"FUNCIONARIO":"LUIZ EDUARDO DOS SANTOS BANDEIRA","FUNCAO":"OP. DE MAQUINA FIO I","CBO":"711110","CCUSTO":"10101","SETOR":"CORTE A FIO JAZIDA","ADMISSAO":"2024-06-04","SITUACAO":"Ativo","OBSERVACOES":""},{"FUNCIONARIO":"MARCIEL BALBINO DE AZEVEDO","FUNCAO":"OP. DE MAQUINA FIO III","CBO":"711110","CCUSTO":"10101","SETOR":"CORTE A FIO JAZIDA","ADMISSAO":"2024-04-15","SITUACAO":"Ativo","OBSERVACOES":""},{"FUNCIONARIO":"NOEDSON FERNANDES DE OLIVEIRA","FUNCAO":"OP. DE MAQUINA FIO III","CBO":"711110","CCUSTO":"10101","SETOR":"CORTE A FIO JAZIDA","ADMISSAO":"2021-03-03","SITUACAO":"Ativo","OBSERVACOES":""},{"FUNCIONARIO":"SUELITON DE LIMA DANTAS","FUNCAO":"OP. DE MAQUINA FIO III","CBO":"711110","CCUSTO":"10101","SETOR":"CORTE A FIO JAZIDA","ADMISSAO":"2022-03-14","SITUACAO":"Ativo","OBSERVACOES":""},{"FUNCIONARIO":"VALDESIO MAGNOS DE LIMA","FUNCAO":"OP. DE MAQ. PERFURADORA III","CBO":"711225","CCUSTO":"10101","SETOR":"CORTE A FIO JAZIDA","ADMISSAO":"2023-06-22","SITUACAO":"Ativo","OBSERVACOES":""},{"FUNCIONARIO":"WESLEY VITOR DOS SANTOS SILVA","FUNCAO":"AJUDANTE","CBO":"784205","CCUSTO":"10101","SETOR":"CORTE A FIO JAZIDA","ADMISSAO":"2026-03-16","SITUACAO":"Ativo","OBSERVACOES":""},{"FUNCIONARIO":"JACKSON CACULA DA SILVA","FUNCAO":"OP. DE MAQUINAS PESADAS I","CBO":"715125","CCUSTO":"10102","SETOR":"MAQUINAS, VEICULOS E GERAL JAZIDA","ADMISSAO":"2021-06-22","SITUACAO":"Afastado","OBSERVACOES":""},{"FUNCIONARIO":"ANTONIO TOME OLIVEIRA DOS SANT","FUNCAO":"OP. DE MAQUINAS PESADAS II","CBO":"715125","CCUSTO":"10102","SETOR":"MAQUINAS, VEICULOS E GERAL JAZIDA","ADMISSAO":"2023-04-14","SITUACAO":"Ativo","OBSERVACOES":""},{"FUNCIONARIO":"JERONIMO SANTOS DE ARAUJO","FUNCAO":"MOTORISTA - B4","CBO":"782410","CCUSTO":"10102","SETOR":"MAQUINAS, VEICULOS E GERAL JAZIDA","ADMISSAO":"2020-12-08","SITUACAO":"Ativo","OBSERVACOES":""},{"FUNCIONARIO":"JOSE GILIARDO DE OLIVEIRA","FUNCAO":"OP. DE MAQUINAS PESADAS II","CBO":"715125","CCUSTO":"10102","SETOR":"MAQUINAS, VEICULOS E GERAL JAZIDA","ADMISSAO":"2022-07-11","SITUACAO":"Ativo","OBSERVACOES":""},{"FUNCIONARIO":"ALYSON AZEVEDO DA SILVA JUNIOR","FUNCAO":"MEC. DE MANUTENCAO I","CBO":"911305","CCUSTO":"10103","SETOR":"MANUTENCAO JAZIDA","ADMISSAO":"2025-05-05","SITUACAO":"Ativo","OBSERVACOES":""},{"FUNCIONARIO":"DAILSON ROSENDO DOS SANTOS","FUNCAO":"ELETRICISTA III","CBO":"951105","CCUSTO":"10103","SETOR":"MANUTENCAO JAZIDA","ADMISSAO":"2024-02-26","SITUACAO":"Ativo","OBSERVACOES":""},{"FUNCIONARIO":"JOAO BATISTA ROSENDO DOS SANTO","FUNCAO":"ASSIST. DE PCM JR","CBO":"411010","CCUSTO":"10103","SETOR":"MANUTENCAO JAZIDA","ADMISSAO":"2016-01-11","SITUACAO":"Ativo","OBSERVACOES":""},{"FUNCIONARIO":"SINDERLEY DINIZ DE OLIVEIRA","FUNCAO":"MEC. DE MANUTENCAO III","CBO":"911305","CCUSTO":"10103","SETOR":"MANUTENCAO JAZIDA","ADMISSAO":"2016-05-03","SITUACAO":"Ativo","OBSERVACOES":""},{"FUNCIONARIO":"FLAVIA CAROLAINY SILVA ALVES","FUNCAO":"ASSIST. ADMINISTRATIVO JR","CBO":"411010","CCUSTO":"10104","SETOR":"ADMINISTRATIVO JAZIDA","ADMISSAO":"2024-11-05","SITUACAO":"Ativo","OBSERVACOES":""},{"FUNCIONARIO":"GUILHERME RAMLOW ZANOL","FUNCAO":"ANALISTA ADMINISTRATIVO JR","CBO":"252105","CCUSTO":"10104","SETOR":"ADMINISTRATIVO JAZIDA","ADMISSAO":"2021-05-04","SITUACAO":"Ativo","OBSERVACOES":""},{"FUNCIONARIO":"MATTHEUS FERNANDES DE ABREU","FUNCAO":"ENCARREGADO DE PCP","CBO":"252705","CCUSTO":"10104","SETOR":"ADMINISTRATIVO JAZIDA","ADMISSAO":"2019-11-18","SITUACAO":"Ativo","OBSERVACOES":""},{"FUNCIONARIO":"ALAN VICTOR DE VASCONCELOS SIL","FUNCAO":"TEC. SEG. TRABALHO PL","CBO":"351605","CCUSTO":"24103","SETOR":"SESMT","ADMISSAO":"2022-03-24","SITUACAO":"Ativo","OBSERVACOES":""},{"FUNCIONARIO":"JOHN PEREIRA DA SILVA","FUNCAO":"ALMOXARIFE I","CBO":"414105","CCUSTO":"24202","SETOR":"ALMOXARIFADO","ADMISSAO":"2025-02-03","SITUACAO":"Ativo","OBSERVACOES":""},{"FUNCIONARIO":"GILVANDRO DA SILVA SANTOS","FUNCAO":"OP. DE PORTICO ROLANTE III","CBO":"782135","CCUSTO":"26104","SETOR":"MERCADO - BLOCOS","ADMISSAO":"2025-02-03","SITUACAO":"Ativo","OBSERVACOES":""},{"FUNCIONARIO":"PAULO JOSE DO NASCIMENTO FILHO","FUNCAO":"EXPEDIDOR I","CBO":"414135","CCUSTO":"26104","SETOR":"MERCADO - BLOCOS","ADMISSAO":"2016-01-12","SITUACAO":"Ativo","OBSERVACOES":""},{"FUNCIONARIO":"VALDEYR CARLOS DOS SANTOS","FUNCAO":"OP. DE MAQUINAS PESADAS I","CBO":"715125","CCUSTO":"10102","SETOR":"MAQUINAS, VEICULOS E GERAL JAZIDA","ADMISSAO":"2020-01-01","SITUACAO":"Ativo","OBSERVACOES":""},{"FUNCIONARIO":"FELIPE JHONATA PEREIRA DE SOUZA","FUNCAO":"OP. DE MAQUINAS PESADAS I","CBO":"715125","CCUSTO":"10102","SETOR":"MAQUINAS, VEICULOS E GERAL JAZIDA","ADMISSAO":"2020-01-01","SITUACAO":"Ativo","OBSERVACOES":""},{"FUNCIONARIO":"ANDERSON MINERVINO AZEVEDO","FUNCAO":"OP. DE MAQUINA FIO I","CBO":"711110","CCUSTO":"10101","SETOR":"CORTE A FIO JAZIDA","ADMISSAO":"2020-01-01","SITUACAO":"Ativo","OBSERVACOES":""},{"FUNCIONARIO":"GILSON DA SILVA ALVES","FUNCAO":"OP. DE MAQUINAS PESADAS I","CBO":"715125","CCUSTO":"10102","SETOR":"MAQUINAS, VEICULOS E GERAL JAZIDA","ADMISSAO":"2020-01-01","SITUACAO":"Ativo","OBSERVACOES":""}],"cursos":[{"CURSO":"NR 35 – Trabalho em Altura","VALIDADE":2},{"CURSO":"Abastecimento","VALIDADE":2},{"CURSO":"Máq. Pesadas","VALIDADE":3},{"CURSO":"Máq. Pesadas – Reciclagem","VALIDADE":3},{"CURSO":"Blaster","VALIDADE":3},{"CURSO":"Máq. de Fio","VALIDADE":3},{"CURSO":"Máq. Fio – Reciclagem","VALIDADE":3},{"CURSO":"NR 11 (36h)","VALIDADE":3},{"CURSO":"NR 11 – Reciclagem","VALIDADE":3},{"CURSO":"Serra Circular","VALIDADE":2},{"CURSO":"Perfuração","VALIDADE":3},{"CURSO":"Perfuração – Reciclagem","VALIDADE":3},{"CURSO":"Empilhadeira","VALIDADE":3},{"CURSO":"Empilhadeira – Reciclagem","VALIDADE":3},{"CURSO":"NR 10","VALIDADE":2},{"CURSO":"NR 10 – Reciclagem","VALIDADE":2},{"CURSO":"SEP - NR 10","VALIDADE":2},{"CURSO":"SEP - Reciclagem","VALIDADE":2},{"CURSO":"Combate Incêndio / Brigada","VALIDADE":1},{"CURSO":"Ergonomia","VALIDADE":2},{"CURSO":"MOPP","VALIDADE":5},{"CURSO":"Transporte Coletivo","VALIDADE":1},{"CURSO":"Coletivo – Reciclagem","VALIDADE":1},{"CURSO":"NR 12 – Máq. e Equipamentos","VALIDADE":2},{"CURSO":"NR 18","VALIDADE":2},{"CURSO":"NR 34","VALIDADE":2},{"CURSO":"Munk","VALIDADE":3}],"registros":[{"FUNCIONARIO":"DAILSON ROSENDO DOS SANTOS","TREINAMENTO":"NR 35 – Trabalho em Altura","DATA_REALIZACAO":"2024-04-04","VALIDADE_ANOS":2,"DATA_VENCIMENTO":"2026-04-04","INSTRUTOR":"","OBSERVACOES":""},{"FUNCIONARIO":"GILVANDRO DA SILVA SANTOS","TREINAMENTO":"NR 35 – Trabalho em Altura","DATA_REALIZACAO":"2025-07-16","VALIDADE_ANOS":2,"DATA_VENCIMENTO":"2027-07-16","INSTRUTOR":"","OBSERVACOES":""},{"FUNCIONARIO":"HELENO BEZERRA DO NASCIMENTO","TREINAMENTO":"NR 35 – Trabalho em Altura","DATA_REALIZACAO":"2024-06-07","VALIDADE_ANOS":2,"DATA_VENCIMENTO":"2026-06-07","INSTRUTOR":"","OBSERVACOES":""},{"FUNCIONARIO":"JOSE CLEMENTINO DOS SANTOS","TREINAMENTO":"NR 35 – Trabalho em Altura","DATA_REALIZACAO":"2024-06-07","VALIDADE_ANOS":2,"DATA_VENCIMENTO":"2026-06-07","INSTRUTOR":"","OBSERVACOES":""},{"FUNCIONARIO":"JOSE EDEILSON DA SILVA LOPES","TREINAMENTO":"NR 35 – Trabalho em Altura","DATA_REALIZACAO":"2024-06-07","VALIDADE_ANOS":2,"DATA_VENCIMENTO":"2026-06-07","INSTRUTOR":"","OBSERVACOES":""},{"FUNCIONARIO":"JOSEAN BEZERRA DOS SANTOS","TREINAMENTO":"NR 35 – Trabalho em Altura","DATA_REALIZACAO":"2024-06-07","VALIDADE_ANOS":2,"DATA_VENCIMENTO":"2026-06-07","INSTRUTOR":"","OBSERVACOES":""},{"FUNCIONARIO":"JOSINALDO SANTOS DO NASCIMENTO","TREINAMENTO":"NR 35 – Trabalho em Altura","DATA_REALIZACAO":"2024-06-07","VALIDADE_ANOS":2,"DATA_VENCIMENTO":"2026-06-07","INSTRUTOR":"","OBSERVACOES":""},{"FUNCIONARIO":"LUCAS MATHEUS SANTOS DA COSTA","TREINAMENTO":"NR 35 – Trabalho em Altura","DATA_REALIZACAO":"2024-06-07","VALIDADE_ANOS":2,"DATA_VENCIMENTO":"2026-06-07","INSTRUTOR":"","OBSERVACOES":""},{"FUNCIONARIO":"LUIZ EDUARDO DOS SANTOS BANDEIRA","TREINAMENTO":"NR 35 – Trabalho em Altura","DATA_REALIZACAO":"2024-06-07","VALIDADE_ANOS":2,"DATA_VENCIMENTO":"2026-06-07","INSTRUTOR":"","OBSERVACOES":""},{"FUNCIONARIO":"MARCIEL BALBINO DE AZEVEDO","TREINAMENTO":"NR 35 – Trabalho em Altura","DATA_REALIZACAO":"2024-06-07","VALIDADE_ANOS":2,"DATA_VENCIMENTO":"2026-06-07","INSTRUTOR":"","OBSERVACOES":""},{"FUNCIONARIO":"NOEDSON FERNANDES DE OLIVEIRA","TREINAMENTO":"NR 35 – Trabalho em Altura","DATA_REALIZACAO":"2024-06-07","VALIDADE_ANOS":2,"DATA_VENCIMENTO":"2026-06-07","INSTRUTOR":"","OBSERVACOES":""},{"FUNCIONARIO":"SUELITON DE LIMA DANTAS","TREINAMENTO":"NR 35 – Trabalho em Altura","DATA_REALIZACAO":"2024-06-07","VALIDADE_ANOS":2,"DATA_VENCIMENTO":"2026-06-07","INSTRUTOR":"","OBSERVACOES":""},{"FUNCIONARIO":"VALDESIO MAGNOS DE LIMA","TREINAMENTO":"NR 35 – Trabalho em Altura","DATA_REALIZACAO":"2024-06-07","VALIDADE_ANOS":2,"DATA_VENCIMENTO":"2026-06-07","INSTRUTOR":"","OBSERVACOES":""},{"FUNCIONARIO":"JOSE CLEMENTINO DOS SANTOS","TREINAMENTO":"Abastecimento","DATA_REALIZACAO":"2025-02-12","VALIDADE_ANOS":2,"DATA_VENCIMENTO":"2027-02-12","INSTRUTOR":"","OBSERVACOES":""},{"FUNCIONARIO":"VALDEYR CARLOS DOS SANTOS","TREINAMENTO":"Abastecimento","DATA_REALIZACAO":"2025-03-21","VALIDADE_ANOS":2,"DATA_VENCIMENTO":"2027-03-21","INSTRUTOR":"","OBSERVACOES":""},{"FUNCIONARIO":"ALAN VICTOR DE VASCONCELOS SIL","TREINAMENTO":"Abastecimento","DATA_REALIZACAO":"2025-02-18","VALIDADE_ANOS":2,"DATA_VENCIMENTO":"2027-02-18","INSTRUTOR":"","OBSERVACOES":""},{"FUNCIONARIO":"ANTONIO TOME OLIVEIRA DOS SANT","TREINAMENTO":"Abastecimento","DATA_REALIZACAO":"2025-09-04","VALIDADE_ANOS":2,"DATA_VENCIMENTO":"2027-09-04","INSTRUTOR":"","OBSERVACOES":""},{"FUNCIONARIO":"JOSE GILIARDO DE OLIVEIRA","TREINAMENTO":"Máq. Pesadas","DATA_REALIZACAO":"2025-11-19","VALIDADE_ANOS":3,"DATA_VENCIMENTO":"2028-11-19","INSTRUTOR":"","OBSERVACOES":""},{"FUNCIONARIO":"FELIPE JHONATA PEREIRA DE SOUZA","TREINAMENTO":"Máq. Pesadas","DATA_REALIZACAO":"2024-07-23","VALIDADE_ANOS":3,"DATA_VENCIMENTO":"2027-07-23","INSTRUTOR":"","OBSERVACOES":""},{"FUNCIONARIO":"ANTONIO TOME OLIVEIRA DOS SANT","TREINAMENTO":"Máq. Pesadas","DATA_REALIZACAO":"2025-11-19","VALIDADE_ANOS":3,"DATA_VENCIMENTO":"2028-11-19","INSTRUTOR":"","OBSERVACOES":""},{"FUNCIONARIO":"JERONIMO SANTOS DE ARAUJO","TREINAMENTO":"Máq. Pesadas","DATA_REALIZACAO":"2025-11-19","VALIDADE_ANOS":3,"DATA_VENCIMENTO":"2028-11-19","INSTRUTOR":"","OBSERVACOES":""},{"FUNCIONARIO":"JOSINALDO SANTOS DO NASCIMENTO","TREINAMENTO":"Máq. Pesadas","DATA_REALIZACAO":"2025-11-19","VALIDADE_ANOS":3,"DATA_VENCIMENTO":"2028-11-19","INSTRUTOR":"","OBSERVACOES":""},{"FUNCIONARIO":"VALDEYR CARLOS DOS SANTOS","TREINAMENTO":"Máq. Pesadas","DATA_REALIZACAO":"2025-11-19","VALIDADE_ANOS":3,"DATA_VENCIMENTO":"2028-11-19","INSTRUTOR":"","OBSERVACOES":""},{"FUNCIONARIO":"JOSE EDEILSON DA SILVA LOPES","TREINAMENTO":"Máq. Pesadas","DATA_REALIZACAO":"2025-11-19","VALIDADE_ANOS":3,"DATA_VENCIMENTO":"2028-11-19","INSTRUTOR":"","OBSERVACOES":""},{"FUNCIONARIO":"HELENO BEZERRA DO NASCIMENTO","TREINAMENTO":"Blaster","DATA_REALIZACAO":"2025-02-19","VALIDADE_ANOS":3,"DATA_VENCIMENTO":"2028-02-19","INSTRUTOR":"","OBSERVACOES":""},{"FUNCIONARIO":"JOSE CLEMENTINO DOS SANTOS","TREINAMENTO":"Blaster","DATA_REALIZACAO":"2025-01-29","VALIDADE_ANOS":3,"DATA_VENCIMENTO":"2028-01-29","INSTRUTOR":"","OBSERVACOES":""},{"FUNCIONARIO":"ALAN VICTOR DE VASCONCELOS SIL","TREINAMENTO":"Blaster","DATA_REALIZACAO":"2023-03-30","VALIDADE_ANOS":3,"DATA_VENCIMENTO":"2026-03-30","INSTRUTOR":"","OBSERVACOES":""},{"FUNCIONARIO":"VALDEYR CARLOS DOS SANTOS","TREINAMENTO":"Blaster","DATA_REALIZACAO":"2023-09-25","VALIDADE_ANOS":3,"DATA_VENCIMENTO":"2026-09-25","INSTRUTOR":"","OBSERVACOES":""},{"FUNCIONARIO":"ANDERSON MINERVINO AZEVEDO","TREINAMENTO":"Máq. de Fio","DATA_REALIZACAO":"2025-08-22","VALIDADE_ANOS":3,"DATA_VENCIMENTO":"2028-08-22","INSTRUTOR":"","OBSERVACOES":""},{"FUNCIONARIO":"FELIPE JHONATA PEREIRA DE SOUZA","TREINAMENTO":"Máq. de Fio","DATA_REALIZACAO":"2025-05-13","VALIDADE_ANOS":3,"DATA_VENCIMENTO":"2028-05-13","INSTRUTOR":"","OBSERVACOES":""},{"FUNCIONARIO":"HELENO BEZERRA DO NASCIMENTO","TREINAMENTO":"Máq. de Fio","DATA_REALIZACAO":"2025-08-22","VALIDADE_ANOS":3,"DATA_VENCIMENTO":"2028-08-22","INSTRUTOR":"","OBSERVACOES":""},{"FUNCIONARIO":"JOSE CLEMENTINO DOS SANTOS","TREINAMENTO":"Máq. de Fio","DATA_REALIZACAO":"2025-08-22","VALIDADE_ANOS":3,"DATA_VENCIMENTO":"2028-08-22","INSTRUTOR":"","OBSERVACOES":""},{"FUNCIONARIO":"JOSE EDEILSON DA SILVA LOPES","TREINAMENTO":"Máq. de Fio","DATA_REALIZACAO":"2025-08-22","VALIDADE_ANOS":3,"DATA_VENCIMENTO":"2028-08-22","INSTRUTOR":"","OBSERVACOES":""},{"FUNCIONARIO":"JOSEAN BEZERRA DOS SANTOS","TREINAMENTO":"Máq. de Fio","DATA_REALIZACAO":"2025-08-22","VALIDADE_ANOS":3,"DATA_VENCIMENTO":"2028-08-22","INSTRUTOR":"","OBSERVACOES":""},{"FUNCIONARIO":"JOSINALDO SANTOS DO NASCIMENTO","TREINAMENTO":"Máq. de Fio","DATA_REALIZACAO":"2025-08-22","VALIDADE_ANOS":3,"DATA_VENCIMENTO":"2028-08-22","INSTRUTOR":"","OBSERVACOES":""},{"FUNCIONARIO":"LUCAS MATHEUS SANTOS DA COSTA","TREINAMENTO":"Máq. de Fio","DATA_REALIZACAO":"2025-08-22","VALIDADE_ANOS":3,"DATA_VENCIMENTO":"2028-08-22","INSTRUTOR":"","OBSERVACOES":""},{"FUNCIONARIO":"LUIZ EDUARDO DOS SANTOS BANDEIRA","TREINAMENTO":"Máq. de Fio","DATA_REALIZACAO":"2025-08-22","VALIDADE_ANOS":3,"DATA_VENCIMENTO":"2028-08-22","INSTRUTOR":"","OBSERVACOES":""},{"FUNCIONARIO":"MARCIEL BALBINO DE AZEVEDO","TREINAMENTO":"Máq. de Fio","DATA_REALIZACAO":"2025-08-22","VALIDADE_ANOS":3,"DATA_VENCIMENTO":"2028-08-22","INSTRUTOR":"","OBSERVACOES":""},{"FUNCIONARIO":"NOEDSON FERNANDES DE OLIVEIRA","TREINAMENTO":"Máq. de Fio","DATA_REALIZACAO":"2025-08-22","VALIDADE_ANOS":3,"DATA_VENCIMENTO":"2028-08-22","INSTRUTOR":"","OBSERVACOES":""},{"FUNCIONARIO":"SUELITON DE LIMA DANTAS","TREINAMENTO":"Máq. de Fio","DATA_REALIZACAO":"2025-08-22","VALIDADE_ANOS":3,"DATA_VENCIMENTO":"2028-08-22","INSTRUTOR":"","OBSERVACOES":""},{"FUNCIONARIO":"VALDESIO MAGNOS DE LIMA","TREINAMENTO":"Máq. de Fio","DATA_REALIZACAO":"2025-08-22","VALIDADE_ANOS":3,"DATA_VENCIMENTO":"2028-08-22","INSTRUTOR":"","OBSERVACOES":""},{"FUNCIONARIO":"PAULO JOSE DO NASCIMENTO FILHO","TREINAMENTO":"NR 11 (36h)","DATA_REALIZACAO":"2022-09-27","VALIDADE_ANOS":3,"DATA_VENCIMENTO":"2025-09-27","INSTRUTOR":"","OBSERVACOES":""},{"FUNCIONARIO":"PAULO JOSE DO NASCIMENTO FILHO","TREINAMENTO":"NR 11 – Reciclagem","DATA_REALIZACAO":"2025-09-27","VALIDADE_ANOS":3,"DATA_VENCIMENTO":"2028-09-27","INSTRUTOR":"","OBSERVACOES":""},{"FUNCIONARIO":"GILSON DA SILVA ALVES","TREINAMENTO":"NR 11 (36h)","DATA_REALIZACAO":"2020-12-18","VALIDADE_ANOS":3,"DATA_VENCIMENTO":"2023-12-18","INSTRUTOR":"","OBSERVACOES":""},{"FUNCIONARIO":"GILSON DA SILVA ALVES","TREINAMENTO":"NR 11 – Reciclagem","DATA_REALIZACAO":"2023-12-18","VALIDADE_ANOS":3,"DATA_VENCIMENTO":"2026-12-18","INSTRUTOR":"","OBSERVACOES":""},{"FUNCIONARIO":"HELENO BEZERRA DO NASCIMENTO","TREINAMENTO":"Perfuração","DATA_REALIZACAO":"2023-08-18","VALIDADE_ANOS":3,"DATA_VENCIMENTO":"2026-08-18","INSTRUTOR":"","OBSERVACOES":""},{"FUNCIONARIO":"JOSEAN BEZERRA DOS SANTOS","TREINAMENTO":"Perfuração","DATA_REALIZACAO":"2023-08-18","VALIDADE_ANOS":3,"DATA_VENCIMENTO":"2026-08-18","INSTRUTOR":"","OBSERVACOES":""},{"FUNCIONARIO":"VALDESIO MAGNOS DE LIMA","TREINAMENTO":"Perfuração","DATA_REALIZACAO":"2023-08-18","VALIDADE_ANOS":3,"DATA_VENCIMENTO":"2026-08-18","INSTRUTOR":"","OBSERVACOES":""},{"FUNCIONARIO":"ANTONIO TOME OLIVEIRA DOS SANT","TREINAMENTO":"Perfuração","DATA_REALIZACAO":"2023-08-18","VALIDADE_ANOS":3,"DATA_VENCIMENTO":"2026-08-18","INSTRUTOR":"","OBSERVACOES":""},{"FUNCIONARIO":"LUCAS MATHEUS SANTOS DA COSTA","TREINAMENTO":"Perfuração","DATA_REALIZACAO":"2025-05-23","VALIDADE_ANOS":3,"DATA_VENCIMENTO":"2028-05-23","INSTRUTOR":"","OBSERVACOES":""},{"FUNCIONARIO":"JOSE EDEILSON DA SILVA LOPES","TREINAMENTO":"Perfuração","DATA_REALIZACAO":"2025-05-23","VALIDADE_ANOS":3,"DATA_VENCIMENTO":"2028-05-23","INSTRUTOR":"","OBSERVACOES":""},{"FUNCIONARIO":"PAULO JOSE DO NASCIMENTO FILHO","TREINAMENTO":"Empilhadeira","DATA_REALIZACAO":"2025-07-24","VALIDADE_ANOS":3,"DATA_VENCIMENTO":"2028-07-24","INSTRUTOR":"","OBSERVACOES":""},{"FUNCIONARIO":"JOAO BATISTA ROSENDO DOS SANTO","TREINAMENTO":"Empilhadeira","DATA_REALIZACAO":"2025-07-27","VALIDADE_ANOS":3,"DATA_VENCIMENTO":"2028-07-27","INSTRUTOR":"","OBSERVACOES":""},{"FUNCIONARIO":"ALAN VICTOR DE VASCONCELOS SIL","TREINAMENTO":"NR 10","DATA_REALIZACAO":"2024-02-27","VALIDADE_ANOS":2,"DATA_VENCIMENTO":"2026-02-27","INSTRUTOR":"","OBSERVACOES":""},{"FUNCIONARIO":"DAILSON ROSENDO DOS SANTOS","TREINAMENTO":"NR 10","DATA_REALIZACAO":"2026-03-30","VALIDADE_ANOS":2,"DATA_VENCIMENTO":"2028-03-30","INSTRUTOR":"","OBSERVACOES":""},{"FUNCIONARIO":"GILSON DA SILVA ALVES","TREINAMENTO":"Combate Incêndio / Brigada","DATA_REALIZACAO":"2025-04-11","VALIDADE_ANOS":1,"DATA_VENCIMENTO":"2026-04-11","INSTRUTOR":"","OBSERVACOES":""},{"FUNCIONARIO":"ALAN VICTOR DE VASCONCELOS SIL","TREINAMENTO":"Combate Incêndio / Brigada","DATA_REALIZACAO":"2025-04-11","VALIDADE_ANOS":1,"DATA_VENCIMENTO":"2026-04-11","INSTRUTOR":"","OBSERVACOES":""}],"funcoesObrigatorias":[{"CURSO":"NR 35 – Trabalho em Altura","FUNCAO":"OP. DE MAQ. PERFURADORA III"},{"CURSO":"NR 35 – Trabalho em Altura","FUNCAO":"OP. DE MAQ.PERFURADORAI"},{"CURSO":"NR 35 – Trabalho em Altura","FUNCAO":"ENC. DE EXTRACAO III"},{"CURSO":"NR 35 – Trabalho em Altura","FUNCAO":"OP. DE MAQUINA FIO I"},{"CURSO":"NR 35 – Trabalho em Altura","FUNCAO":"OP. DE MAQUINA FIO III"},{"CURSO":"NR 35 – Trabalho em Altura","FUNCAO":"ELETRICISTA III"},{"CURSO":"NR 35 – Trabalho em Altura","FUNCAO":"MEC. DE MANUTENCAO I"},{"CURSO":"NR 35 – Trabalho em Altura","FUNCAO":"MEC. DE MANUTENCAO III"},{"CURSO":"NR 35 – Trabalho em Altura","FUNCAO":"OP. DE PORTICO ROLANTE III"},{"CURSO":"Máq. de Fio","FUNCAO":"OP. DE MAQUINA FIO I"},{"CURSO":"Máq. de Fio","FUNCAO":"OP. DE MAQUINA FIO III"},{"CURSO":"Máq. de Fio","FUNCAO":"OP. DE MAQ. PERFURADORA III"},{"CURSO":"Máq. de Fio","FUNCAO":"ENC. DE EXTRACAO III"},{"CURSO":"Máq. de Fio","FUNCAO":"OP. DE MAQ.PERFURADORAI"},{"CURSO":"Perfuração","FUNCAO":"OP. DE MAQ. PERFURADORA III"},{"CURSO":"Perfuração","FUNCAO":"OP. DE MAQ.PERFURADORAI"},{"CURSO":"Perfuração","FUNCAO":"ENC. DE EXTRACAO III"},{"CURSO":"Perfuração","FUNCAO":"OP. DE MAQUINAS PESADAS II"},{"CURSO":"Máq. Pesadas","FUNCAO":"OP. DE MAQUINAS PESADAS I"},{"CURSO":"Máq. Pesadas","FUNCAO":"OP. DE MAQUINAS PESADAS II"},{"CURSO":"Máq. Pesadas","FUNCAO":"MOTORISTA - B4"},{"CURSO":"Blaster","FUNCAO":"ENC. DE EXTRACAO III"},{"CURSO":"Blaster","FUNCAO":"OP. DE MAQ. PERFURADORA III"},{"CURSO":"Blaster","FUNCAO":"TEC. SEG. TRABALHO PL"},{"CURSO":"NR 11 (36h)","FUNCAO":"OP. DE PORTICO ROLANTE III"},{"CURSO":"NR 11 (36h)","FUNCAO":"EXPEDIDOR I"},{"CURSO":"Abastecimento","FUNCAO":"OP. DE MAQUINAS PESADAS I"},{"CURSO":"Abastecimento","FUNCAO":"OP. DE MAQUINAS PESADAS II"},{"CURSO":"Abastecimento","FUNCAO":"MOTORISTA - B4"},{"CURSO":"Abastecimento","FUNCAO":"TEC. SEG. TRABALHO PL"},{"CURSO":"NR 10","FUNCAO":"ELETRICISTA III"},{"CURSO":"NR 10","FUNCAO":"TEC. SEG. TRABALHO PL"},{"CURSO":"Combate Incêndio / Brigada","FUNCAO":"TEC. SEG. TRABALHO PL"},{"CURSO":"Empilhadeira","FUNCAO":"EXPEDIDOR I"},{"CURSO":"Empilhadeira","FUNCAO":"ASSIST. DE PCM JR"}],"pares":[{"base":"Máq. de Fio","reciclagem":"Máq. Fio – Reciclagem"},{"base":"Máq. Pesadas","reciclagem":"Máq. Pesadas – Reciclagem"},{"base":"Empilhadeira","reciclagem":"Empilhadeira – Reciclagem"},{"base":"Perfuração","reciclagem":"Perfuração – Reciclagem"},{"base":"NR 10","reciclagem":"NR 10 – Reciclagem"},{"base":"SEP - NR 10","reciclagem":"SEP - Reciclagem"},{"base":"Transporte Coletivo","reciclagem":"Coletivo – Reciclagem"},{"base":"NR 11 (36h)","reciclagem":"NR 11 – Reciclagem"}]};
+
+// BASE DE FUNÇÕES PADRONIZADAS (código + descrição)
+const FUNCOES_BASE = [{"cod":4000,"desc":"1/2 OF. SOLDADOR"},{"cod":4001,"desc":"ACABADOR I"},{"cod":4002,"desc":"ACABADOR II"},{"cod":4003,"desc":"ACABADOR III"},{"cod":4004,"desc":"ADVOGADO"},{"cod":4005,"desc":"AJ. DE ACABADOR"},{"cod":4006,"desc":"AJ. DE CARPINTEIRO"},{"cod":4007,"desc":"AJ. DE CLASSIFICADOR"},{"cod":4008,"desc":"AJ. DE ELETRICISTA"},{"cod":4009,"desc":"AJ. DE LUBRIFICADOR"},{"cod":4010,"desc":"AJ. DE MECANICO"},{"cod":4011,"desc":"AJ. DE OP. DE MAQ. DE FIO"},{"cod":4012,"desc":"AJ. DE OP. DE PONTE"},{"cod":4013,"desc":"AJ. DE OP. MAQUINA MULTIFIO"},{"cod":4014,"desc":"AJ. DE PEDREIRO"},{"cod":4015,"desc":"AJ. DE PINTOR"},{"cod":4016,"desc":"AJ. DE POLIDOR"},{"cod":4017,"desc":"AJ. DE REFLORESTAMENTO"},{"cod":4018,"desc":"AJ. DE REPASTILHAMENTO"},{"cod":4019,"desc":"AJ. DE RESINADOR"},{"cod":4020,"desc":"AJ. DE SOLDADOR"},{"cod":4021,"desc":"AJ. DE TORNEIRO MECANICO"},{"cod":4022,"desc":"AJ. MEC. MAQUINAS PESADAS"},{"cod":4023,"desc":"AJUDANTE"},{"cod":4024,"desc":"ALMOXARIFE I"},{"cod":4025,"desc":"ALMOXARIFE II"},{"cod":4026,"desc":"ALMOXARIFE III"},{"cod":4027,"desc":"ANALISTA ADMINISTRATIVO JR"},{"cod":4028,"desc":"ANALISTA ADMINISTRATIVO PL"},{"cod":4029,"desc":"ANALISTA ADMINISTRATIVO SR"},{"cod":4030,"desc":"ANALISTA CONTABIL JR"},{"cod":4031,"desc":"ANALISTA CONTABIL PL"},{"cod":4032,"desc":"ANALISTA CONTABIL SR"},{"cod":4033,"desc":"ANALISTA CONTROLADORIA JR"},{"cod":4034,"desc":"ANALISTA CONTROLADORIA PL"},{"cod":4035,"desc":"ANALISTA CONTROLADORIA SR"},{"cod":4036,"desc":"ANALISTA DE CAMBIO JR"},{"cod":4037,"desc":"ANALISTA DE CAMBIO PL"},{"cod":4038,"desc":"ANALISTA DE CAMBIO SR"},{"cod":4039,"desc":"ANALISTA DE COMPRAS JR"},{"cod":4040,"desc":"ANALISTA DE COMPRAS PL"},{"cod":4041,"desc":"ANALISTA DE COMPRAS SR"},{"cod":4042,"desc":"ANALISTA DE EXPORTACAO JR"},{"cod":4043,"desc":"ANALISTA DE EXPORTACAO PL"},{"cod":4044,"desc":"ANALISTA DE EXPORTACAO SR"},{"cod":4045,"desc":"ANALISTA DE FATURAMENTO JR"},{"cod":4046,"desc":"ANALISTA DE FATURAMENTO PL"},{"cod":4047,"desc":"ANALISTA DE FATURAMENTO SR"},{"cod":4048,"desc":"ANALISTA DE LOGISTICA JR"},{"cod":4049,"desc":"ANALISTA DE LOGISTICA PL"},{"cod":4050,"desc":"ANALISTA DE LOGISTICA SR"},{"cod":4051,"desc":"ANALISTA DE MERCADO"},{"cod":4052,"desc":"ANALISTA DE PCM JR"},{"cod":4053,"desc":"ANALISTA DE PCM PL"},{"cod":4054,"desc":"ANALISTA DE PCM SR"},{"cod":4055,"desc":"ANALISTA DE PCP JR"},{"cod":4056,"desc":"ANALISTA DE PCP PL"},{"cod":4057,"desc":"ANALISTA DE PCP SR"},{"cod":4058,"desc":"ANALISTA DE PROCESSOS JR"},{"cod":4059,"desc":"ANALISTA DE PROCESSOS PL"},{"cod":4060,"desc":"ANALISTA DE PROCESSOS SR"},{"cod":4061,"desc":"ANALISTA DE RH JR"},{"cod":4062,"desc":"ANALISTA DE RH PL"},{"cod":4063,"desc":"ANALISTA DE RH SR"},{"cod":4064,"desc":"ANALISTA DE TRANSPORTE JR"},{"cod":4065,"desc":"ANALISTA DE TRANSPORTE PL"},{"cod":4066,"desc":"ANALISTA DE TRANSPORTE SR"},{"cod":4067,"desc":"ANALISTA DEP. PESSOAL JR"},{"cod":4068,"desc":"ANALISTA DEP. PESSOAL PL"},{"cod":4069,"desc":"ANALISTA DEP. PESSOAL SR"},{"cod":4070,"desc":"ANALISTA FINANCEIRO JR"},{"cod":4071,"desc":"ANALISTA FINANCEIRO PL"},{"cod":4072,"desc":"ANALISTA FINANCEIRO SR"},{"cod":4073,"desc":"ANALISTA FISCAL JR"},{"cod":4074,"desc":"ANALISTA FISCAL PL"},{"cod":4075,"desc":"ANALISTA FISCAL SR"},{"cod":4076,"desc":"APONTADOR DE PRODUCAO JR"},{"cod":4077,"desc":"APONTADOR DE PRODUCAO PL"},{"cod":4078,"desc":"APONTADOR DE PRODUCAO SR"},{"cod":4079,"desc":"APRENDIZ EM S. ADMINISTRATIVO"},{"cod":4080,"desc":"ASSIST CONTROLADORIA"},{"cod":4081,"desc":"ASSIST DEPT PESSOAL JR"},{"cod":4082,"desc":"ASSIST DEPT PESSOAL PL"},{"cod":4083,"desc":"ASSIST DEPT PESSOAL SR"},{"cod":4084,"desc":"ASSIST. ADMINISTRATIVO JR"},{"cod":4085,"desc":"ASSIST. ADMINISTRATIVO PL"},{"cod":4086,"desc":"ASSIST. ADMINISTRATIVO SR"},{"cod":4087,"desc":"ASSIST. DE COMPRAS JR"},{"cod":4088,"desc":"ASSIST. DE COMPRAS PL"},{"cod":4089,"desc":"ASSIST. DE COMPRAS SR"},{"cod":4090,"desc":"ASSIST. DE FINANCEIRO JR"},{"cod":4091,"desc":"ASSIST. DE FINANCEIRO PL"},{"cod":4092,"desc":"ASSIST. DE FINANCEIRO SR"},{"cod":4093,"desc":"ASSIST. DE INFORMATICA JR"},{"cod":4094,"desc":"ASSIST. DE INFORMATICA PL"},{"cod":4095,"desc":"ASSIST. DE INFORMATICA SR"},{"cod":4096,"desc":"ASSIST. DE PCM JR"},{"cod":4097,"desc":"ASSIST. DE PCM PL"},{"cod":4098,"desc":"ASSIST. DE PCM SR"},{"cod":4099,"desc":"ASSIST. DE MANUT. MECANICA JR"},{"cod":4100,"desc":"ASSIST. DE MANUT. MECANICA PL"},{"cod":4101,"desc":"ASSIST. DE MANUT. MECANICA SR"},{"cod":4102,"desc":"ASSIST. DE PCP JR"},{"cod":4103,"desc":"ASSIST. DE PCP PL"},{"cod":4104,"desc":"ASSIST. DE PCP SR"},{"cod":4105,"desc":"ASSIST. DE RH JR"},{"cod":4106,"desc":"ASSIST. DE RH PL"},{"cod":4107,"desc":"ASSIST. DE RH SR"},{"cod":4108,"desc":"ASSIST. DE VENDAS"},{"cod":4109,"desc":"ASSIST. EXPORTACAO JR"},{"cod":4110,"desc":"ASSIST. EXPORTACAO PL"},{"cod":4111,"desc":"ASSIST. EXPORTACAO SR"},{"cod":4112,"desc":"ASSIST. FATURAMENTO"},{"cod":4113,"desc":"ASSIST. LOGISTICA JR"},{"cod":4114,"desc":"ASSIST. LOGISTICA PL"},{"cod":4115,"desc":"ASSIST. LOGISTICA SR"},{"cod":4116,"desc":"ASSIST. TRANSPORTE JR"},{"cod":4117,"desc":"ASSIST. TRANSPORTE PL"},{"cod":4118,"desc":"ASSIST. TRANSPORTE SR"},{"cod":4119,"desc":"ASSISTENTE CONTABIL"},{"cod":4120,"desc":"ASSISTENTE FISCAL"},{"cod":4121,"desc":"AUX. ADMINISTRATIVO"},{"cod":4122,"desc":"AUX. DE ALMOXARIFADO"},{"cod":4123,"desc":"AUX. DE COMPRAS"},{"cod":4124,"desc":"AUX. DE COZINHA"},{"cod":4125,"desc":"AUX. DE DEPT. PESSOAL"},{"cod":4126,"desc":"AUX. DE INFORMATICA"},{"cod":4127,"desc":"AUX. DE LIMPEZA"},{"cod":4128,"desc":"AUX. DE LOGISTICA"},{"cod":4129,"desc":"AUX. DE PRODUCAO"},{"cod":4130,"desc":"AUX. DE SERVICOS GERAIS"},{"cod":4131,"desc":"AUX. DE TRANSPORTE"},{"cod":4132,"desc":"AUX. FINANCEIRO"},{"cod":4133,"desc":"AUXILIAR CONTABIL"},{"cod":4134,"desc":"AUXILIAR DE PCM"},{"cod":4135,"desc":"AUXILIAR DE PCP"},{"cod":4136,"desc":"AUXILIAR DE RH"},{"cod":4137,"desc":"AUXILIAR FISCAL"},{"cod":4138,"desc":"BLASTER I"},{"cod":4139,"desc":"BLASTER II"},{"cod":4140,"desc":"BLASTER III"},{"cod":4141,"desc":"BOMBEIRO HIDRAUL I"},{"cod":4142,"desc":"BOMBEIRO HIDRAUL II"},{"cod":4143,"desc":"BOMBEIRO HIDRAUL III"},{"cod":4144,"desc":"CARPINTEIRO I"},{"cod":4145,"desc":"CARPINTEIRO II"},{"cod":4146,"desc":"CARPINTEIRO III"},{"cod":4147,"desc":"CLASSIFICADOR I"},{"cod":4148,"desc":"CLASSIFICADOR II"},{"cod":4149,"desc":"CLASSIFICADOR III"},{"cod":4150,"desc":"COMPRADOR JR"},{"cod":4151,"desc":"COMPRADOR PL"},{"cod":4152,"desc":"COMPRADOR SR"},{"cod":4153,"desc":"COORD. DE ALMOXARIFADO"},{"cod":4154,"desc":"COORD. DE COMPRAS"},{"cod":4155,"desc":"COORD. DE SUPRIMENTOS"},{"cod":4156,"desc":"COORD. DE TRANSPORTE"},{"cod":4157,"desc":"COORDENADOR DE FATURAMENTO"},{"cod":4158,"desc":"COORDENADOR DE RH"},{"cod":4159,"desc":"COORDENADORA DP"},{"cod":4160,"desc":"CORTADOR I"},{"cod":4161,"desc":"CORTADOR II"},{"cod":4162,"desc":"CORTADOR III"},{"cod":4163,"desc":"COZINHEIRO I"},{"cod":4164,"desc":"COZINHEIRO II"},{"cod":4165,"desc":"COZINHEIRO III"},{"cod":4166,"desc":"ELETRICISTA I"},{"cod":4167,"desc":"ELETRICISTA II"},{"cod":4168,"desc":"ELETRICISTA III"},{"cod":4169,"desc":"ELETRICISTA IV"},{"cod":4170,"desc":"ELETROTECNICO"},{"cod":4171,"desc":"ENC SEGURANCA PATRIMONIAL"},{"cod":4172,"desc":"ENC. DE  PRODUCAO"},{"cod":4173,"desc":"ENC. DE ALMOXARIFADO I"},{"cod":4174,"desc":"ENC. DE ALMOXARIFADO II"},{"cod":4175,"desc":"ENC. DE ALMOXARIFADO III"},{"cod":4176,"desc":"ENC. DE EXTRACAO I"},{"cod":4177,"desc":"ENC. DE EXTRACAO II"},{"cod":4178,"desc":"ENC. DE EXTRACAO III"},{"cod":4179,"desc":"ENC. DE MANUTENCAO I"},{"cod":4180,"desc":"ENC. DE MANUTENCAO II"},{"cod":4181,"desc":"ENC. DE MANUTENCAO III"},{"cod":4182,"desc":"ENC. DE MAQUINA FIO"},{"cod":4183,"desc":"ENC. DE SOLDA"},{"cod":4184,"desc":"ENC. DE TRANSPORTE"},{"cod":4185,"desc":"ENC. DE USINAGEM"},{"cod":4186,"desc":"ENC. MANUT. MECANICA"},{"cod":4187,"desc":"ENCARREGADO DE FIO I"},{"cod":4188,"desc":"ENCARREGADO DE FIO II"},{"cod":4189,"desc":"ENCARREGADO DE FIO III"},{"cod":4190,"desc":"ENCARREGADO DE OBRAS"},{"cod":4191,"desc":"ENFERMEIRO DO TRABALHO"},{"cod":4192,"desc":"ENG. SEG. TRABALHO"},{"cod":4193,"desc":"EXPEDIDOR I"},{"cod":4194,"desc":"EXPEDIDOR II"},{"cod":4195,"desc":"EXPEDIDOR III"},{"cod":4196,"desc":"INSPETOR DE QUALIDADE I"},{"cod":4197,"desc":"INSPETOR DE QUALIDADE II"},{"cod":4198,"desc":"INSPETOR DE QUALIDADE III"},{"cod":4199,"desc":"LAMINADOR I"},{"cod":4200,"desc":"LAMINADOR II"},{"cod":4201,"desc":"LAMINADOR III"},{"cod":4202,"desc":"LIDER DE MANUTENCAO"},{"cod":4203,"desc":"MARTELETEIRO I"},{"cod":4204,"desc":"MARTELETEIRO II"},{"cod":4205,"desc":"MARTELETEIRO III"},{"cod":4206,"desc":"MEC MAQ PESADAS I"},{"cod":4207,"desc":"MEC MAQ PESADAS II"},{"cod":4208,"desc":"MEC MAQ PESADAS III"},{"cod":4209,"desc":"MEC. DE MANUTENCAO I"},{"cod":4210,"desc":"MEC. DE MANUTENCAO II"},{"cod":4211,"desc":"MEC. DE MANUTENCAO III"},{"cod":4212,"desc":"MONTADOR I"},{"cod":4213,"desc":"MONTADOR II"},{"cod":4214,"desc":"MONTADOR III"},{"cod":4215,"desc":"MOTORISTA"},{"cod":4216,"desc":"MOTORISTA - A"},{"cod":4217,"desc":"MOTORISTA - B"},{"cod":4218,"desc":"MOTORISTA - B1"},{"cod":4219,"desc":"MOTORISTA - B2"},{"cod":4220,"desc":"MOTORISTA - B3"},{"cod":4221,"desc":"MOTORISTA - B4"},{"cod":4222,"desc":"MOTORISTA - C"},{"cod":4223,"desc":"MOTORISTA - D"},{"cod":4224,"desc":"MOTORISTA - E"},{"cod":4225,"desc":"MOTORISTA DE CAMINHAO"},{"cod":4226,"desc":"MOTORISTA DE MUNCK"},{"cod":4227,"desc":"MOTORISTA CARRETEIRO"},{"cod":4228,"desc":"OP. DE ESCAVADEIRA I"},{"cod":4229,"desc":"OP. DE ESCAVADEIRA II"},{"cod":4230,"desc":"OP. DE ESCAVADEIRA III"},{"cod":4231,"desc":"OP. DE MAQ. EMPILHADEIRA I"},{"cod":4232,"desc":"OP. DE MAQ. EMPILHADEIRA II"},{"cod":4233,"desc":"OP. DE MAQ. EMPILHADEIRA III"},{"cod":4234,"desc":"OP. DE MAQ. ENCABECADEIRA I"},{"cod":4235,"desc":"OP. DE MAQ. ENCABECADEIRA II"},{"cod":4236,"desc":"OP. DE MAQ. ENCABECADEIRA III"},{"cod":4237,"desc":"OP. DE MAQ. MULTIFIO I"},{"cod":4238,"desc":"OP. DE MAQ. MULTIFIO II"},{"cod":4239,"desc":"OP. DE MAQ. MULTIFIO III"},{"cod":4240,"desc":"OP. DE MAQ. PERFURADORA I"},{"cod":4241,"desc":"OP. DE MAQ. PERFURADORA II"},{"cod":4242,"desc":"OP. DE MAQ. PERFURADORA III"},{"cod":4243,"desc":"OP. DE MAQ. PERFURATRIZ I"},{"cod":4244,"desc":"OP. DE MAQ. PERFURATRIZ II"},{"cod":4245,"desc":"OP. DE MAQ. PERFURATRIZ III"},{"cod":4246,"desc":"OP. DE MAQ. RETROESC. I"},{"cod":4247,"desc":"OP. DE MAQ. RETROESC. II"},{"cod":4248,"desc":"OP. DE MAQ. RETROESC. III"},{"cod":4249,"desc":"OP. DE MAQUINA FIO I"},{"cod":4250,"desc":"OP. DE MAQUINA FIO II"},{"cod":4251,"desc":"OP. DE MAQUINA FIO III"},{"cod":4252,"desc":"OP. DE MAQUINAS PESADAS I"},{"cod":4253,"desc":"OP. DE MAQUINAS PESADAS II"},{"cod":4254,"desc":"OP. DE MAQUINAS PESADAS III"},{"cod":4255,"desc":"OP. DE PORTICO ROLANTE I"},{"cod":4256,"desc":"OP. DE PORTICO ROLANTE II"},{"cod":4257,"desc":"OP. DE PORTICO ROLANTE III"},{"cod":4258,"desc":"OP. DE TALHA BLOCOS I"},{"cod":4259,"desc":"OP. DE TALHA BLOCOS II"},{"cod":4260,"desc":"OP. DE TALHA BLOCOS III"},{"cod":4261,"desc":"OP. DE TRATAMENTO DE AGUA I"},{"cod":4262,"desc":"OP. DE TRATAMENTO DE AGUA II"},{"cod":4263,"desc":"OP. DE TRATAMENTO DE AGUA III"},{"cod":4264,"desc":"OPERADOR DE PONTE I"},{"cod":4265,"desc":"OPERADOR DE PONTE II"},{"cod":4266,"desc":"OPERADOR DE PONTE III"},{"cod":4267,"desc":"PEDREIRO I"},{"cod":4268,"desc":"PEDREIRO II"},{"cod":4269,"desc":"PEDREIRO III"},{"cod":4270,"desc":"PILOTO DE AERONAVES"},{"cod":4271,"desc":"PINTOR I"},{"cod":4272,"desc":"PINTOR II"},{"cod":4273,"desc":"PINTOR III"},{"cod":4274,"desc":"POLIDOR I"},{"cod":4275,"desc":"POLIDOR II"},{"cod":4276,"desc":"POLIDOR III"},{"cod":4277,"desc":"PROJETISTA"},{"cod":4278,"desc":"RECEPCIONISTA"},{"cod":4279,"desc":"RESINADOR I"},{"cod":4280,"desc":"RESINADOR II"},{"cod":4281,"desc":"RESINADOR III"},{"cod":4282,"desc":"SECRETARIA"},{"cod":4283,"desc":"SERRADOR I"},{"cod":4284,"desc":"SERRADOR II"},{"cod":4285,"desc":"SERRADOR III"},{"cod":4286,"desc":"SOLDADOR I"},{"cod":4287,"desc":"SOLDADOR II"},{"cod":4288,"desc":"SOLDADOR III"},{"cod":4289,"desc":"SONDADOR I"},{"cod":4290,"desc":"SONDADOR II"},{"cod":4291,"desc":"SONDADOR III"},{"cod":4292,"desc":"SUPERVISOR ADMINISTRATIVO"},{"cod":4293,"desc":"SUPERVISOR DE LOGISTICA"},{"cod":4294,"desc":"SUPERVISOR DE MAQ. FIO"},{"cod":4295,"desc":"SUPERVISOR DE PRODUCAO"},{"cod":4296,"desc":"SUPERVISOR DE SEG. DO TRABALHO"},{"cod":4297,"desc":"SUPERVISOR DE TRANSPORTE"},{"cod":4298,"desc":"TECNICO DE INFORMATICA"},{"cod":4299,"desc":"TEC. ELETROMECANICO"},{"cod":4300,"desc":"TEC. SEG. TRABALHO JR"},{"cod":4301,"desc":"TEC. SEG. TRABALHO PL"},{"cod":4302,"desc":"TEC. SEG. TRABALHO SR"},{"cod":4303,"desc":"TECNICO EM ELETRONICA"},{"cod":4304,"desc":"TORNEIRO MECANICO I"},{"cod":4305,"desc":"TORNEIRO MECANICO II"},{"cod":4306,"desc":"TORNEIRO MEC. III"},{"cod":4307,"desc":"VENDEDOR"},{"cod":4308,"desc":"VIGIA I"},{"cod":4309,"desc":"VIGIA II"},{"cod":4310,"desc":"VIGIA III"},{"cod":4311,"desc":"AUX. DE CONTROLADORIA"},{"cod":4312,"desc":"ASSIST. DE DESENVOLVIMENTO"},{"cod":4313,"desc":"FRESADOR I"},{"cod":4314,"desc":"FRESADOR II"},{"cod":4315,"desc":"FRESADOR III"},{"cod":4316,"desc":"LUBRIFICADOR I"},{"cod":4317,"desc":"LUBRIFICADOR II"},{"cod":4318,"desc":"LUBRIFICADOR III"},{"cod":4319,"desc":"VIGIA"},{"cod":4320,"desc":"ENC. DE MANUT. PREDIAL"},{"cod":4321,"desc":"OFFICE-BOY"},{"cod":4322,"desc":"GERENTE COMERCIAL"},{"cod":4323,"desc":"ELETROMECANICO"},{"cod":4324,"desc":"NUTRICIONISTA"},{"cod":4325,"desc":"ANALISTA PROCESSOS DE VENDAS"},{"cod":4326,"desc":"ENCARREGADO DE PCM"},{"cod":4327,"desc":"ANALISTA DE FOLHA DE PAGAMENTO"},{"cod":4328,"desc":"ASSIST DEPT PESSOAL"},{"cod":4329,"desc":"SUPERVISOR(A) DE FINANCEIRO"},{"cod":4330,"desc":"ANALISTA DE IMPORTACAO"},{"cod":4331,"desc":"SUPERVISOR (A) COMERCIAL"},{"cod":4332,"desc":"AJ. OP. DE TRAT. DE AGUA"},{"cod":4333,"desc":"COORDENADOR (A) DE FINANCEIRO"},{"cod":4334,"desc":"AJUDANTE DE SONDADOR"},{"cod":4335,"desc":"CONFERENTE DE FATURAS E NOTAS"},{"cod":4336,"desc":"MEC. MANUT. REFRIGERACAO I"},{"cod":4338,"desc":"ENCARREGADO GERAL"},{"cod":4339,"desc":"AUX. DE AUDITORIA"},{"cod":4340,"desc":"ASSIST. DE AUDITORIA"},{"cod":4341,"desc":"ANALISTA DE SUPRIMENTOS JR"},{"cod":4342,"desc":"ANALISTA DE SUPRIMENTOS PL"},{"cod":4343,"desc":"ANALISTA DE SUPRIMENTOS SR"},{"cod":4344,"desc":"ENCARREGADO DE SETOR"},{"cod":4345,"desc":"AJ. BOMBEIRO HIDRAULICO"},{"cod":4346,"desc":"ELETROMECANICO I"},{"cod":4347,"desc":"ELETROMECANICO II"},{"cod":4348,"desc":"ELETROMECANICO III"},{"cod":4349,"desc":"MARCADOR DE BLOCOS"},{"cod":4350,"desc":"FLAMEADOR"},{"cod":4351,"desc":"TEC. ENF. DO TRABALHO"},{"cod":4352,"desc":"AUXILIAR ELETROMECANICO"},{"cod":4353,"desc":"LIDER DE PRODUCAO"},{"cod":4354,"desc":"SUP. PROG. CONTROLE DE MANUTEN"},{"cod":4356,"desc":"ANALISTA DE INVENTARIO"},{"cod":4357,"desc":"MOTORISTA I"},{"cod":4358,"desc":"MOTORISTA II"},{"cod":4359,"desc":"MOTORISTA III"},{"cod":4360,"desc":"SUPERVISOR DE MANUTENCAO"},{"cod":4361,"desc":"ENCARREGADO DE PCP"},{"cod":4362,"desc":"OP. PROCESSO DE PRODUCAO"},{"cod":4363,"desc":"GERENTE"},{"cod":4364,"desc":"ELETRICISTA BOBINADOR"},{"cod":4365,"desc":"EXPEDIDOR DE MERCADORIAS"},{"cod":4366,"desc":"ESTAGIARIA DE PSICOLOGIA"},{"cod":4367,"desc":"MEC. MANUT. REFRIGERACAO II"},{"cod":4368,"desc":"AUX. DE SERVICOS GERAIS I"},{"cod":4369,"desc":"AUX. DE SERVICOS GERAIS II"},{"cod":4370,"desc":"AUX. DE SERVICOS GERAIS III"},{"cod":4371,"desc":"ENC. DE TERRAPLANAGEM"},{"cod":4373,"desc":"ENGENHEIRO DE MINAS"},{"cod":4374,"desc":"ESTAGIARIO SEG TRABALHO"},{"cod":4375,"desc":"SUP. DE ALMOXARIFADO"},{"cod":4376,"desc":"SUPERVISOR DE EXPEDICAO"},{"cod":4378,"desc":"AJUDANTE DE LANTERNEIRO"},{"cod":4379,"desc":"AJ OP DE PORTICO"},{"cod":4380,"desc":"LANTERNEIRO I"},{"cod":4381,"desc":"LANTERNEIRO II"},{"cod":4382,"desc":"LANTERNEIRO III"},{"cod":4383,"desc":"ASSISTENTE JURIDICO"},{"cod":4384,"desc":"ASSISTENTE DE MARKETING"},{"cod":4385,"desc":"AJUDANTE ELETROMECANICO"},{"cod":4386,"desc":"ASSIST. DE LOGISTICA"},{"cod":4387,"desc":"ASSIST. DE SUPRIMENTOS"},{"cod":4391,"desc":"LAVADOR DE VEICULOS"},{"cod":4392,"desc":"MECANICO DE VEICULOS I"},{"cod":4393,"desc":"MECANICO DE VEICULOS II"},{"cod":4394,"desc":"MECANICO DE VEICULOS III"},{"cod":4395,"desc":"BORRACHEIRO"},{"cod":4396,"desc":"MOT. CAMINHAO BITRUCK"}];
+
+const SK = 'thor_tn17_v4';
+let DB;
+
+function initDB() {
+  // ── LIMPEZA de dados de outros sistemas ──
+  const OUTROS_SISTEMAS = [
+    'thor33_v1','thor33_v2','thor33_v3','thor33_v4','thor33_v5','thor33_v6','thor33_v7',
+    'thor_v1','thor_f03_v1','thor_f03_v2','thor_f03_v3','thor_f03_v4','thor_f03_v5',
+    'thor_f03_v6','thor_f03_v7','thor_f03_v8','thor_f03_v9','thor_f03_v10',
+    'thor_f03_v11','thor_f03_v12','thor_f03_v13','thor_f03_v14',
+    'thor_th30_v1','thor_th30_v2','thor_th30_v3','thor_th30_v4',
+    'thor_th30_v5','thor_th30_v6','thor_th30_v7','thor_th30_v8',
+    'thor_th33_v1','thor_th33_v2',
+    'thor_tn17_v1','thor_tn17_v2','thor_tn17_v3','thor_tn17_v4',
+  ].filter(k => !k.startsWith('thor_tn17'));
+  OUTROS_SISTEMAS.forEach(k => { try { localStorage.removeItem(k); } catch(e) {} });
+
+  let dadosSalvos = null;
+  try {
+    const s = localStorage.getItem(SK);
+    if (s) {
+      const p = JSON.parse(s);
+      if (p.colaboradores && p.colaboradores.length > 0) {
+        const primeiroINIT = INIT.colaboradores[0]?.FUNCIONARIO || '';
+        const primeiroCargado = p.colaboradores[0]?.FUNCIONARIO || '';
+        if (primeiroINIT && primeiroCargado && primeiroINIT !== primeiroCargado) {
+          console.warn('THOR: dados do localStorage são de outro sistema. Usando INIT.');
+          localStorage.removeItem(SK);
+          dadosSalvos = null;
+        } else {
+          dadosSalvos = p;
+        }
+      }
+    }
+  } catch(e) {}
+
+  if (dadosSalvos) {
+    DB = JSON.parse(JSON.stringify(INIT));
+    if (dadosSalvos.colaboradores?.length)              DB.colaboradores       = dadosSalvos.colaboradores;
+    if (dadosSalvos.registros?.length)                  DB.registros           = dadosSalvos.registros;
+    if (Array.isArray(dadosSalvos.cursos))              DB.cursos              = dadosSalvos.cursos;
+    if (Array.isArray(dadosSalvos.funcoesObrigatorias)) DB.funcoesObrigatorias = dadosSalvos.funcoesObrigatorias;
+    if (Array.isArray(dadosSalvos.pares))               DB.pares               = dadosSalvos.pares;
+  } else {
+    DB = JSON.parse(JSON.stringify(INIT));
+  }
+
+  if (!Array.isArray(DB.funcoesObrigatorias)) DB.funcoesObrigatorias = INIT.funcoesObrigatorias;
+  if (!Array.isArray(DB.pares))               DB.pares               = INIT.pares;
+  if (!Array.isArray(DB.cursos))              DB.cursos              = INIT.cursos;
+}
+
+function saveDB() {
+  try{ localStorage.setItem(SK, JSON.stringify(DB)); }catch(e){}
+  // Sincronização em nuvem (sem recursão)
+  if (typeof SYNC_CONFIG !== 'undefined' && SYNC_CONFIG.enabled) {
+    clearTimeout(window._pushTimer);
+    window._pushTimer = setTimeout(syncPush, 1500);
+  }
+}
+
+// ═══════════════════════════════════════════
+// CONFIRM BOX (substitui confirm() bloqueado)
+// ═══════════════════════════════════════════
+let _confCb = null;
+function confirmBox(msg, cb) {
+  document.getElementById('confMsg').textContent = msg;
+  document.getElementById('confBox').classList.add('on');
+  _confCb = cb;
+}
+function confResp(ok) {
+  document.getElementById('confBox').classList.remove('on');
+  if (ok && _confCb) _confCb();
+  _confCb = null;
+}
+
+function resetDB() {
+  confirmBox('Restaurar dados originais do TN 17? Perderá todas as alterações.', () => {
+    try{localStorage.removeItem(SK)}catch(e){}
+    initDB(); renderAll(); toast('Dados restaurados!');
+  });
+}
+
+// ═══════════════════════════════════════════
+// LÓGICA DE RECICLAGEM
+// ═══════════════════════════════════════════
+function getCursoBase(nome) {
+  const p = DB.pares.find(x => x.reciclagem === nome);
+  return p ? p.base : null;
+}
+function getCursoRec(nome) {
+  const p = DB.pares.find(x => x.base === nome);
+  return p ? p.reciclagem : null;
+}
+function isRec(nome) { return getCursoBase(nome) !== null; }
+
+// Retorna {status, venc, dias, real} para um colaborador num curso
+function statusCC(colab, curso) {
+  const hoje = new Date(); hoje.setHours(0,0,0,0);
+  const base  = getCursoBase(curso);
+  const rec   = getCursoRec(curso);
+
+  // Se é reciclagem → precisa ter o curso base registrado
+  if (base) {
+    const temBase = DB.registros.some(r => r.FUNCIONARIO===colab && r.TREINAMENTO===base);
+    if (!temBase) return {status:'PENDENTE', venc:'', dias:null, real:'', obs:'Sem curso base'};
+  }
+
+  // Busca o registro mais recente deste curso para este colaborador
+  const regs = DB.registros
+    .filter(r => r.FUNCIONARIO===colab && r.TREINAMENTO===curso)
+    .sort((a,b) => b.DATA_REALIZACAO.localeCompare(a.DATA_REALIZACAO));
+  const reg = regs[0] || null;
+
+  if (!reg) return {status:'PENDENTE', venc:'', dias:null, real:'', obs:''};
+
+  // Curso BASE que tem reciclagem → "feito uma vez = EM DIA para sempre"
+  // O vencimento controla apenas a necessidade de fazer a reciclagem (vista separadamente)
+  if (rec) {
+    return {status:'EM DIA', venc: reg.DATA_VENCIMENTO||'', dias:null, real:reg.DATA_REALIZACAO, obs:'base'};
+  }
+
+  // Curso SEM reciclagem (ou reciclagem em si) → usa data de vencimento normalmente
+  const venc = reg.DATA_VENCIMENTO;
+  if (!venc) return {status:'EM DIA', venc:'', dias:null, real:reg.DATA_REALIZACAO, obs:''};
+
+  try {
+    const v = new Date(venc+'T00:00:00');
+    if (isNaN(v.getTime())) return {status:'EM DIA', venc:'', dias:null, real:reg.DATA_REALIZACAO, obs:''};
+    const dias = Math.round((v - hoje) / 86400000);
+    const status = dias < 0 ? 'VENCIDO' : dias <= 90 ? 'A VENCER' : 'EM DIA';
+    return {status, venc, dias, real:reg.DATA_REALIZACAO, obs:''};
+  } catch(e) { return {status:'EM DIA', venc:'', dias:null, real:reg.DATA_REALIZACAO, obs:''}; }
+}
+
+// Lista de colaboradores obrigados a ter um curso + seus status
+function colabPorCurso(curso) {
+  const fo = getFuncoesDoCurso(curso);
+  const temFO = fo.length > 0;
+
+  // Mapa de colaboradores cadastrados para consulta rápida
+  const colabMap = {};
+  DB.colaboradores.forEach(c => colabMap[c.FUNCIONARIO] = c);
+
+  let todasListas = [];
+
+  if (temFO) {
+    // TEM funções obrigatórias: mostra obrigados (com Pendente se não fez)
+    // Apenas Ativo e Afastado — Desligados não aparecem
+    const obrigados = DB.colaboradores.filter(c=>c.SITUACAO==='Ativo' && fo.includes(c.FUNCAO));
+    const nomesObrigados = new Set(obrigados.map(c=>c.FUNCIONARIO));
+
+    // Extras: ativos com registro mas sem FO obrigatória
+    const extrasAtivos = DB.colaboradores.filter(c=>
+      (c.SITUACAO==='Ativo' || c.SITUACAO==='Afastado') &&
+      !nomesObrigados.has(c.FUNCIONARIO) &&
+      DB.registros.some(r=>r.FUNCIONARIO===c.FUNCIONARIO && r.TREINAMENTO===curso)
+    );
+
+    todasListas = [
+      ...obrigados.map(c => ({...c, ...statusCC(c.FUNCIONARIO,curso), obrigatorio:true})),
+      ...extrasAtivos.map(c => {
+        const r = statusCC(c.FUNCIONARIO, curso);
+        if (r.status==='PENDENTE') r.status='EM DIA';
+        return {...c, ...r, obrigatorio:false};
+      }),
+    ];
+  } else {
+    // SEM funções obrigatórias: mostra apenas ativos/afastados com registro
+    const comRegistro = DB.colaboradores.filter(c=>
+      (c.SITUACAO==='Ativo' || c.SITUACAO==='Afastado') &&
+      DB.registros.some(r=>r.FUNCIONARIO===c.FUNCIONARIO && r.TREINAMENTO===curso)
+    );
+    todasListas = comRegistro.map(c => ({...c, ...statusCC(c.FUNCIONARIO,curso), obrigatorio:false}));
+  }
+
+  const ordem = {VENCIDO:0,'A VENCER':1,PENDENTE:2,'EM DIA':3};
+  return todasListas.sort((a,b)=>(ordem[a.status]||4)-(ordem[b.status]||4));
+}
+
+// ═══════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════
+const PG = 25;
+const pg = {c:1, cu:1, r:1};
+
+const fD = d => { if(!d)return'—'; const p=d.split('-'); return p.length===3?`${p[2]}/${p[1]}/${p[0]}`:d; };
+const esc = s => String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+function bStatus(s, dias) {
+  const m={EM_DIA:'gn','A VENCER':'yl',VENCIDO:'rd',PENDENTE:'mu'};
+  const cls = m[s.replace(' ','_')]||'mu';
+  let x='';
+  if(s==='A VENCER'&&dias!=null) x=` <span style="font-size:10px;color:var(--yl)">${dias}d</span>`;
+  if(s==='VENCIDO'  &&dias!=null) x=` <span style="font-size:10px;color:var(--rd)">há ${-dias}d</span>`;
+  return `<span class="bdg ${cls}">${esc(s)}</span>${x}`;
+}
+function bSit(s){const m={Ativo:'gn',Afastado:'yl',PJ:'bl'};return`<span class="bdg ${m[s]||'mu'}">${esc(s)}</span>`;}
+
+function toast(msg,t='ok'){
+  const el=document.createElement('div');
+  el.className='toast';
+  el.style.borderLeft=`3px solid ${t==='err'?'var(--rd)':t==='w'?'var(--yl)':'var(--gn)'}`;
+  el.textContent=msg;
+  document.getElementById('toastC').appendChild(el);
+  setTimeout(()=>el.remove(),3000);
+}
+
+function cm(id){document.getElementById(id).classList.remove('on');}
+
+function pgrHTML(total,p,fn){
+  const tot=Math.ceil(total/PG)||1;
+  return `<span>${total} reg · Pág ${p}/${tot}</span>
+    <div class="pgr-btns">
+      <button class="pb" ${p<=1?'disabled':''} onclick="${fn}(-1)">‹</button>
+      <button class="pb" ${p>=tot?'disabled':''} onclick="${fn}(1)">›</button>
+    </div>`;
+}
+
+// ═══════════════════════════════════════════
+// TABS
+// ═══════════════════════════════════════════
+const TABS=['dash','colab','cursos','fo','visao','reg','venc'];
+function goTab(i){
+  document.querySelectorAll('.tab').forEach((t,j)=>t.classList.toggle('on',i===j));
+  document.querySelectorAll('.pg').forEach((p,j)=>p.classList.toggle('on',i===j));
+  [rDash, ()=>{fillSet();rColab();}, rCurso, ()=>{fillFO();rFO();},
+   fillVisao, ()=>{fillRC();rReg();}, rVenc][i]();
+}
+
+// ═══════════════════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════════════════
+function rDash(){
+  let gE=0,gA=0,gV=0,gP=0;
+  const rows=DB.cursos.map(c=>{
+    const r=colabPorCurso(c.CURSO);
+    const e=r.filter(x=>x.statusGeral?x.statusGeral==='EM DIA':x.status==='EM DIA').length;
+    const a=r.filter(x=>x.statusGeral?x.statusGeral==='A VENCER':x.status==='A VENCER').length;
+    const v=r.filter(x=>x.statusGeral?x.statusGeral==='VENCIDO':x.status==='VENCIDO').length;
+    const p=r.filter(x=>x.statusGeral?x.statusGeral==='PENDENTE':x.status==='PENDENTE').length;
+    gE+=e;gA+=a;gV+=v;gP+=p;
+    return {nome:c.CURSO,tot:r.length,e,a,v,p};
+  }).filter(x=>x.tot>0).sort((a,b)=>(b.v+b.a+b.p)-(a.v+a.a+a.p));
+
+  const ativos = DB.colaboradores.filter(x=>x.SITUACAO==='Ativo').length;
+  const total  = DB.colaboradores.length;
+
+  // ── CARDS SUPERIORES ──
+  document.getElementById('dCards').innerHTML=`
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:24px">
+      ${[
+        {l:'Colaboradores',v:total,  c:'#f5a623',bg:'rgba(245,166,35,.12)',  ic:'👷'},
+        {l:'Ativos',       v:ativos, c:'#22c55e',bg:'rgba(34,197,94,.12)',   ic:'✅'},
+        {l:'Em Dia',       v:gE,     c:'#22c55e',bg:'rgba(34,197,94,.12)',   ic:'🟢'},
+        {l:'A Vencer',     v:gA,     c:'#eab308',bg:'rgba(234,179,8,.12)',   ic:'⚠️'},
+        {l:'Vencidos',     v:gV,     c:'#ef4444',bg:'rgba(239,68,68,.12)',   ic:'🔴'},
+        {l:'Pendentes',    v:gP,     c:'#7c859e',bg:'rgba(124,133,158,.12)', ic:'⏳'},
+      ].map(x=>`
+        <div style="background:${x.bg};border:1px solid ${x.c}33;border-radius:12px;padding:18px 16px;position:relative;overflow:hidden">
+          <div style="font-size:10px;color:${x.c};text-transform:uppercase;letter-spacing:1.2px;font-family:monospace;font-weight:700;margin-bottom:8px">${x.l}</div>
+          <div style="font-size:38px;font-weight:900;color:${x.c};line-height:1;font-family:system-ui">${x.v}</div>
+          <div style="position:absolute;right:14px;top:14px;font-size:22px;opacity:.35">${x.ic}</div>
+        </div>`).join('')}
+    </div>`;
+
+  // ── BARRA DE PROGRESSO GERAL ──
+  const totalGeral = gE+gA+gV+gP||1;
+  const pctE=Math.round(gE/totalGeral*100), pctA=Math.round(gA/totalGeral*100);
+  const pctV=Math.round(gV/totalGeral*100), pctP=Math.round(gP/totalGeral*100);
+
+  // ── TABELA POR CURSO ──
+  document.getElementById('dTable').innerHTML=`
+    <div style="background:rgba(245,166,35,.06);border:1px solid rgba(245,166,35,.2);border-radius:10px;padding:12px 16px;margin-bottom:16px;display:flex;align-items:center;gap:6px;font-size:12px">
+      <span style="color:var(--mu)">Situação geral:</span>
+      <div style="flex:1;height:10px;background:var(--bo);border-radius:5px;overflow:hidden;display:flex">
+        <div style="width:${pctE}%;background:#22c55e;transition:width .6s"></div>
+        <div style="width:${pctA}%;background:#eab308;transition:width .6s"></div>
+        <div style="width:${pctV}%;background:#ef4444;transition:width .6s"></div>
+        <div style="width:${pctP}%;background:#3b4260;transition:width .6s"></div>
+      </div>
+      <span style="color:#22c55e;font-weight:700">${pctE}% em dia</span>
+    </div>
+    <div style="background:var(--s1);border:1px solid var(--bo);border-radius:12px;overflow:hidden">
+      <div style="display:grid;grid-template-columns:1fr 80px 100px 100px 100px 100px 80px;background:var(--s2);padding:10px 16px;gap:8px;align-items:center">
+        <div style="font-size:10px;color:var(--mu);text-transform:uppercase;letter-spacing:.8px;font-family:monospace">CURSO</div>
+        <div style="font-size:10px;color:var(--mu);text-transform:uppercase;letter-spacing:.8px;font-family:monospace;text-align:center">TOTAL</div>
+        <div style="font-size:10px;color:#22c55e;text-transform:uppercase;letter-spacing:.8px;font-family:monospace;text-align:center">✅ EM DIA</div>
+        <div style="font-size:10px;color:#eab308;text-transform:uppercase;letter-spacing:.8px;font-family:monospace;text-align:center">⚠️ A VENCER</div>
+        <div style="font-size:10px;color:#ef4444;text-transform:uppercase;letter-spacing:.8px;font-family:monospace;text-align:center">🔴 VENCIDO</div>
+        <div style="font-size:10px;color:var(--mu);text-transform:uppercase;letter-spacing:.8px;font-family:monospace;text-align:center">⏳ PENDENTE</div>
+        <div></div>
+      </div>
+      ${rows.map((r,i)=>{
+        const tot=r.tot||1;
+        const pE=Math.round(r.e/tot*100), pA=Math.round(r.a/tot*100);
+        const pV=Math.round(r.v/tot*100), pP=Math.round(r.p/tot*100);
+        const critico = r.v>0?'rgba(239,68,68,.05)':r.a>0?'rgba(234,179,8,.04)':r.p>0?'rgba(124,133,158,.03)':'transparent';
+        return `<div style="display:grid;grid-template-columns:1fr 80px 100px 100px 100px 100px 80px;padding:10px 16px;gap:8px;align-items:center;border-top:1px solid var(--bo);background:${critico};transition:background .15s" onmouseover="this.style.background='rgba(255,255,255,.03)'" onmouseout="this.style.background='${critico}'">
+          <div>
+            <div style="font-size:12px;font-weight:600;margin-bottom:4px">${esc(r.nome)}</div>
+            <div style="height:4px;background:var(--bo);border-radius:2px;overflow:hidden;display:flex">
+              <div style="width:${pE}%;background:#22c55e"></div>
+              <div style="width:${pA}%;background:#eab308"></div>
+              <div style="width:${pV}%;background:#ef4444"></div>
+              <div style="width:${pP}%;background:#3b4260"></div>
+            </div>
+          </div>
+          <div style="text-align:center;font-family:monospace;font-size:13px;font-weight:700">${r.tot}</div>
+          <div style="text-align:center">${r.e?`<span style="background:rgba(34,197,94,.15);color:#22c55e;border:1px solid rgba(34,197,94,.3);border-radius:20px;padding:3px 12px;font-size:12px;font-weight:700;font-family:monospace">${r.e}</span>`:`<span style="color:var(--bo)">—</span>`}</div>
+          <div style="text-align:center">${r.a?`<span style="background:rgba(234,179,8,.15);color:#eab308;border:1px solid rgba(234,179,8,.3);border-radius:20px;padding:3px 12px;font-size:12px;font-weight:700;font-family:monospace">${r.a}</span>`:`<span style="color:var(--bo)">—</span>`}</div>
+          <div style="text-align:center">${r.v?`<span style="background:rgba(239,68,68,.15);color:#ef4444;border:1px solid rgba(239,68,68,.3);border-radius:20px;padding:3px 12px;font-size:12px;font-weight:700;font-family:monospace">${r.v}</span>`:`<span style="color:var(--bo)">—</span>`}</div>
+          <div style="text-align:center">${r.p?`<span style="background:rgba(124,133,158,.15);color:var(--mu);border:1px solid rgba(124,133,158,.3);border-radius:20px;padding:3px 12px;font-size:12px;font-weight:700;font-family:monospace">${r.p}</span>`:`<span style="color:var(--bo)">—</span>`}</div>
+          <div style="text-align:center"><button class="btn bs sm" onclick="gotoVisao(${JSON.stringify(r.nome)})" style="font-size:10px;padding:4px 10px">🎯 Ver</button></div>
+        </div>`;
+      }).join('')}
+    </div>`;
+}
+function gotoVisao(nome){
+  goTab(4);
+  setTimeout(()=>{document.getElementById('selVC').value=nome;rVisao();},40);
+}
+
+// ═══════════════════════════════════════════
+// COLABORADORES
+// ═══════════════════════════════════════════
+function fillSet(){
+  const sel=document.getElementById('fSet'), cur=sel.value;
+  const sets=[...new Set(DB.colaboradores.map(c=>c.SETOR))].sort();
+  sel.innerHTML='<option value="">Todos os setores</option>'+sets.map(s=>`<option${s===cur?' selected':''}>${esc(s)}</option>`).join('');
+}
+function getColab(){
+  const q=(document.getElementById('sColab').value||'').toLowerCase();
+  const sit=document.getElementById('fSit').value, set=document.getElementById('fSet').value;
+  return DB.colaboradores.filter(c=>
+    (!q||[c.FUNCIONARIO,c.FUNCAO,c.SETOR].some(v=>v.toLowerCase().includes(q)))&&
+    (!sit||c.SITUACAO===sit)&&(!set||c.SETOR===set)
+  ).sort((a,b)=>a.FUNCIONARIO.localeCompare(b.FUNCIONARIO));
+}
+function pgColab(d){pg.c=Math.max(1,pg.c+d);rColab();}
+function rColab(){
+  const list=getColab(), page=list.slice((pg.c-1)*PG,pg.c*PG);
+  const tb=document.getElementById('tbColab');
+  tb.innerHTML=page.length?page.map(c=>{
+    const i=DB.colaboradores.findIndex(x=>x.FUNCIONARIO===c.FUNCIONARIO);
+    return`<tr><td><strong>${esc(c.FUNCIONARIO)}</strong></td><td style="font-size:11px">${esc(c.FUNCAO)}</td>
+      <td style="font-size:11px;color:var(--mu)">${esc(c.SETOR)}</td>
+      <td style="font-family:monospace;font-size:11px">${esc(c.CCUSTO)}</td>
+      <td style="font-family:monospace;font-size:11px">${fD(c.ADMISSAO)}</td>
+      <td>${bSit(c.SITUACAO)}</td>
+      <td><div style="display:flex;gap:4px">
+        <button class="btn bs sm" onclick="oColab(${i})">✏️</button>
+        <button class="btn bd sm" onclick="dColab(${i})">🗑</button>
+      </div></td></tr>`;
+  }).join(''):`<tr><td colspan="7" class="empty">Nenhum colaborador encontrado</td></tr>`;
+  document.getElementById('pgColab').innerHTML=pgrHTML(list.length,pg.c,'pgColab');
+}
+let cIdx=-1;
+function oColab(i){
+  cIdx=i; const c=i>=0?DB.colaboradores[i]:{};
+  document.getElementById('mCT').textContent=i>=0?'Editar Colaborador':'Novo Colaborador';
+  document.getElementById('cNome').value=c.FUNCIONARIO||'';
+  document.getElementById('cFunc').value=c.FUNCAO||'';
+  document.getElementById('cSit').value=c.SITUACAO||'Ativo';
+  document.getElementById('cCBO').value=c.CBO||'';
+  document.getElementById('cCC').value=c.CCUSTO||'';
+  document.getElementById('cSet').value=c.SETOR||'';
+  document.getElementById('cAdm').value=c.ADMISSAO||'';
+  document.getElementById('cObs').value=c.OBSERVACOES||'';
+  // Datalist do colaborador: base padronizada + extras dos colaboradores existentes
+  const fnExtrasColab=[...new Set(DB.colaboradores.map(x=>x.FUNCAO).filter(Boolean))];
+  const baseDescsColab = new Set(FUNCOES_BASE.map(f=>f.desc));
+  const extrasColab = fnExtrasColab.filter(f=>!baseDescsColab.has(f));
+  const todasColab = [...FUNCOES_BASE.map(f=>f.cod+' '+f.desc), ...extrasColab].sort();
+  // Para o datalist: mostra "4019 AJ. DE RESINADOR" para seleção fácil
+  const fnComCod = [...FUNCOES_BASE.map(f=>({v:f.desc, l:f.cod+' – '+f.desc})), ...extrasColab.map(f=>({v:f,l:f}))];
+  document.getElementById('lFunc').innerHTML=fnComCod.map(f=>`<option value="${esc(f.v)}" label="${esc(f.l)}">`).join('');
+  document.getElementById('cFunc').placeholder = 'Selecione ou digite nova função...';
+  document.getElementById('mC').classList.add('on');
+}
+function svColab(){
+  const nome=document.getElementById('cNome').value.trim().toUpperCase();
+  const func=document.getElementById('cFunc').value.trim().toUpperCase();
+  if(!nome||!func){toast('Preencha Nome e Função','err');return;}
+  const obj={FUNCIONARIO:nome,FUNCAO:func,SITUACAO:document.getElementById('cSit').value,
+    CBO:document.getElementById('cCBO').value,CCUSTO:document.getElementById('cCC').value,
+    SETOR:document.getElementById('cSet').value.toUpperCase(),
+    ADMISSAO:document.getElementById('cAdm').value,OBSERVACOES:document.getElementById('cObs').value};
+  if(cIdx>=0)DB.colaboradores[cIdx]=obj; else DB.colaboradores.push(obj);
+  saveDB();cm('mC');fillSet();rColab();updHdr();toast(cIdx>=0?'Atualizado!':'Adicionado!');
+}
+function dColab(i){
+  confirmBox(`Remover "${DB.colaboradores[i].FUNCIONARIO}"?`, ()=>{
+    DB.colaboradores.splice(i,1);saveDB();rColab();updHdr();toast('Removido!','w');
+  });
+}
+
+// ═══════════════════════════════════════════
+// CURSOS
+// ═══════════════════════════════════════════
+function getCursos(){
+  const q=(document.getElementById('sCurso').value||'').toLowerCase();
+  return DB.cursos.filter(c=>!q||c.CURSO.toLowerCase().includes(q)).sort((a,b)=>a.CURSO.localeCompare(b.CURSO));
+}
+function pgCurso(d){pg.cu=Math.max(1,pg.cu+d);rCurso();}
+function rCurso(){
+  const list=getCursos(), page=list.slice((pg.cu-1)*PG,pg.cu*PG);
+  const tb=document.getElementById('tbCurso');
+  tb.innerHTML=page.length?page.map(c=>{
+    const i=DB.cursos.findIndex(x=>x.CURSO===c.CURSO);
+    const cnt=DB.registros.filter(r=>r.TREINAMENTO===c.CURSO).length;
+    const base=getCursoBase(c.CURSO), rec=getCursoRec(c.CURSO);
+    const tipo=base?`<span class="bdg bl">Reciclagem de: ${esc(base)}</span>`:
+                rec ?`<span class="bdg gn">Base (rec.: ${esc(rec)})</span>`:
+                     `<span class="bdg mu">Sem reciclagem</span>`;
+    return`<tr><td><strong>${esc(c.CURSO)}</strong></td>
+      <td style="font-family:monospace">${c.VALIDADE}a</td>
+      <td>${tipo}</td><td><span class="bdg bl">${cnt}</span></td>
+      <td><div style="display:flex;gap:4px">
+        <button class="btn bs sm" onclick="oCurso(${i})">✏️</button>
+        <button class="btn bd sm" onclick="dCurso(${i})">🗑</button>
+      </div></td></tr>`;
+  }).join(''):`<tr><td colspan="5" class="empty">Nenhum curso</td></tr>`;
+  document.getElementById('pgCurso').innerHTML=pgrHTML(list.length,pg.cu,'pgCurso');
+}
+let cuIdx=-1;
+function oCurso(i){
+  cuIdx=i; const c=i>=0?DB.cursos[i]:{};
+  document.getElementById('mCuT').textContent=i>=0?'Editar Curso':'Novo Curso';
+  document.getElementById('cuNome').value=c.CURSO||'';
+  document.getElementById('cuVal').value=c.VALIDADE||'';
+  const sel=document.getElementById('cuBase');
+  sel.innerHTML='<option value="">Não é reciclagem</option>'+
+    DB.cursos.sort((a,b)=>a.CURSO.localeCompare(b.CURSO)).map(x=>`<option value="${esc(x.CURSO)}">${esc(x.CURSO)}</option>`).join('');
+  if(i>=0){const b=getCursoBase(c.CURSO);if(b)sel.value=b;}
+  document.getElementById('mCu').classList.add('on');
+}
+function svCurso(){
+  const nome=document.getElementById('cuNome').value.trim();
+  const val=parseInt(document.getElementById('cuVal').value)||0;
+  const base=document.getElementById('cuBase').value;
+  if(!nome||val<1){toast('Preencha Nome e Validade','err');return;}
+  if(cuIdx>=0)DB.cursos[cuIdx]={CURSO:nome,VALIDADE:val};
+  else{if(DB.cursos.find(c=>c.CURSO===nome)){toast('Curso já existe!','err');return;}DB.cursos.push({CURSO:nome,VALIDADE:val});}
+  DB.pares=DB.pares.filter(p=>p.base!==nome&&p.reciclagem!==nome);
+  if(base)DB.pares.push({base,reciclagem:nome});
+  saveDB();cm('mCu');rCurso();toast(cuIdx>=0?'Atualizado!':'Adicionado!');
+}
+function dCurso(i){
+  confirmBox('Remover este curso?', ()=>{
+    DB.cursos.splice(i,1);saveDB();rCurso();toast('Removido!','w');
+  });
+}
+
+// ═══════════════════════════════════════════
+// FUNÇÕES OBRIGATÓRIAS
+// ═══════════════════════════════════════════
+function getFOs(){return Array.isArray(DB.funcoesObrigatorias)?DB.funcoesObrigatorias:[];}
+
+// Retorna as funções obrigatórias de um curso.
+// Se for reciclagem e não tiver FO própria, herda do curso base automaticamente.
+function getFuncoesDoCurso(curso) {
+  const proprias = getFOs().filter(f=>f.CURSO===curso).map(f=>f.FUNCAO);
+  if (proprias.length > 0) return proprias;
+  // Se for reciclagem, tenta herdar do curso base
+  const base = getCursoBase(curso);
+  if (base) {
+    return getFOs().filter(f=>f.CURSO===base).map(f=>f.FUNCAO);
+  }
+  return [];
+}
+function fillFO(){
+  // Mostra TODOS os cursos base cadastrados (não apenas os que já têm FO vinculada)
+  const cursosBase = DB.cursos
+    .filter(c=>!getCursoBase(c.CURSO)) // exclui reciclagens
+    .map(c=>c.CURSO)
+    .sort((a,b)=>a.localeCompare(b));
+  const sel=document.getElementById('fFOC'), cur=sel.value;
+  sel.innerHTML='<option value="">Todos os cursos</option>'+cursosBase.map(x=>`<option${x===cur?' selected':''}>${esc(x)}</option>`).join('');
+}
+function rFO(){
+  const q=(document.getElementById('sFO').value||'').toLowerCase(), fc=document.getElementById('fFOC').value;
+  // Filtra: não mostra reciclagens (herdam do base automaticamente)
+  const fo=getFOs()
+    .filter(f=>
+      !getCursoBase(f.CURSO) && // exclui reciclagens
+      (!q||f.CURSO.toLowerCase().includes(q)||f.FUNCAO.toLowerCase().includes(q)) &&
+      (!fc||f.CURSO===fc)
+    )
+    .sort((a,b)=>a.CURSO.localeCompare(b.CURSO)||a.FUNCAO.localeCompare(b.FUNCAO));
+  const tb=document.getElementById('tbFO');
+  tb.innerHTML=fo.length?fo.map(f=>{
+    const i=getFOs().findIndex(x=>x.CURSO===f.CURSO&&x.FUNCAO===f.FUNCAO);
+    const cnt=DB.colaboradores.filter(c=>c.FUNCAO===f.FUNCAO&&c.SITUACAO==='Ativo').length;
+    return`<tr><td><strong>${esc(f.CURSO)}</strong></td><td>${esc(f.FUNCAO)}</td>
+      <td><span class="bdg bl">${cnt}</span></td>
+      <td><button class="btn bd sm" onclick="dFO(${i})">🗑</button></td></tr>`;
+  }).join(''):`<tr><td colspan="4" class="empty">Nenhuma vinculação</td></tr>`;
+}
+// ── DROPDOWN FUNÇÕES ──
+function toggleFD() {
+  const list = document.getElementById('fdList');
+  list.classList.toggle('open');
+  if (list.classList.contains('open')) {
+    setTimeout(()=>{ document.getElementById('fdSearch').focus(); document.getElementById('fdSearch').value=''; filterFD(''); }, 50);
+  }
+}
+function filterFD(q) {
+  const raw = q;
+  const ql  = q.toLowerCase().trim();
+  let visible = 0;
+  document.querySelectorAll('#fdOpts .fd-opt').forEach(el=>{
+    const txt = el.textContent.toLowerCase();
+    const match = !ql || txt.includes(ql);
+    el.style.display = match ? 'flex' : 'none';
+    if (match) visible++;
+  });
+  const empty  = document.getElementById('fdEmpty');
+  const addBtn = document.getElementById('fdAddBtn');
+  const addTxt = document.getElementById('fdAddTxt');
+  if (empty) empty.style.display = visible > 0 ? 'none' : 'block';
+  if (addBtn && addTxt) {
+    const nova = raw.trim().toUpperCase();
+    if (nova) {
+      addTxt.textContent = '+ Cadastrar "' + nova + '" como nova função';
+      addBtn.style.display = 'block';
+      addBtn.setAttribute('data-nova', nova);
+    } else {
+      addBtn.style.display = 'none';
+      addBtn.removeAttribute('data-nova');
+    }
+  }
+}
+function selectFD(val) {
+  document.getElementById('foF').value = val;
+  document.getElementById('fdList').classList.remove('open');
+}
+function addNovaFuncaoFD(btn) {
+  const nova = btn.getAttribute('data-nova');
+  if (!nova) return;
+  document.getElementById('foF').value = nova;
+  document.getElementById('fdList').classList.remove('open');
+  toast('Função "' + nova + '" selecionada — clique Salvar para confirmar!');
+}
+function buildFD(funcsExtras) {
+  // Mescla FUNCOES_BASE com funções extras dos colaboradores (não duplica)
+  const baseDescs = new Set(FUNCOES_BASE.map(f=>f.desc));
+  const extras = funcsExtras.filter(f=>!baseDescs.has(f)).map(f=>({cod:'*',desc:f}));
+  const todasFuncoes = [...FUNCOES_BASE, ...extras].sort((a,b)=>a.desc.localeCompare(b.desc));
+
+  const opts = document.getElementById('fdOpts');
+  opts.innerHTML = '';
+  opts._allFuncs = todasFuncoes; // cache para filterFD
+
+  todasFuncoes.forEach(f => {
+    const div = document.createElement('div');
+    div.className = 'fd-opt';
+    div.style.cssText = 'padding:8px 12px;font-size:12px;cursor:pointer;border-bottom:1px solid rgba(46,51,72,.3);display:flex;align-items:center;gap:10px';
+    div.innerHTML = '<span style="color:var(--mu);font-family:monospace;font-size:10px;min-width:34px">' + f.cod + '</span>' +
+                    '<span>' + f.desc + '</span>';
+    div.addEventListener('mouseover', () => div.style.background = 'var(--s2)');
+    div.addEventListener('mouseout',  () => div.style.background = '');
+    div.addEventListener('click', e => { e.stopPropagation(); selectFD(f.desc); });
+    opts.appendChild(div);
+  });
+
+  // "Nenhuma função encontrada"
+  const empty = document.createElement('div');
+  empty.id = 'fdEmpty';
+  empty.className = 'fd-empty';
+  empty.style.display = 'none';
+  empty.textContent = 'Nenhuma função encontrada. Digite e clique em Cadastrar abaixo.';
+  opts.appendChild(empty);
+
+  // Botão "+ Cadastrar nova função"
+  const addBtn = document.createElement('div');
+  addBtn.id = 'fdAddBtn';
+  addBtn.style.cssText = 'display:none;padding:12px 14px;font-size:13px;font-weight:700;color:#000;cursor:pointer;border-top:2px solid var(--ac);background:var(--ac);text-align:center;border-radius:0 0 8px 8px';
+  addBtn.addEventListener('mouseenter', () => addBtn.style.opacity = '0.85');
+  addBtn.addEventListener('mouseleave', () => addBtn.style.opacity = '1');
+  addBtn.addEventListener('click', e => {
+    e.stopPropagation();
+    const nova = addBtn.getAttribute('data-nova');
+    if (!nova) return;
+    document.getElementById('foF').value = nova;
+    document.getElementById('fdList').classList.remove('open');
+    toast('Função "' + nova + '" selecionada — clique Salvar para confirmar!');
+  });
+  const addTxt = document.createElement('span');
+  addTxt.id = 'fdAddTxt';
+  addTxt.textContent = '+ Cadastrar nova função';
+  addBtn.appendChild(addTxt);
+  opts.appendChild(addBtn);
+}
+// Fecha ao clicar fora
+document.addEventListener('click', e=>{
+  const wrap = document.getElementById('fdWrap');
+  if (wrap && !wrap.contains(e.target)) document.getElementById('fdList')?.classList.remove('open');
+});
+function oFO(){
+  const sc=document.getElementById('foC');
+  // Só cursos BASE — reciclagens herdam funções automaticamente
+  const cursosParaFO = DB.cursos.filter(c=>!getCursoBase(c.CURSO)).sort((a,b)=>a.CURSO.localeCompare(b.CURSO));
+  sc.innerHTML='<option value="">Selecione...</option>'+cursosParaFO.map(c=>`<option>${esc(c.CURSO)}</option>`).join('');
+  // Todas as funções únicas dos colaboradores cadastrados (independente de FO)
+  // Passa funções dos colaboradores como extras (além das da base padrão)
+  const fnExtras=[...new Set(DB.colaboradores.map(c=>c.FUNCAO).filter(Boolean))];
+  buildFD(fnExtras);
+  document.getElementById('foF').value='';
+  if(document.getElementById('fdSearch')) document.getElementById('fdSearch').value='';
+  filterFD('');
+  document.getElementById('mFO').classList.add('on');
+}
+function svFO(){
+  const c=document.getElementById('foC').value, f=(document.getElementById('foF').value||'').trim().toUpperCase();
+  if(!c||!f){toast('Preencha os dois campos','err');return;}
+  if(!DB.funcoesObrigatorias)DB.funcoesObrigatorias=[];
+  if(DB.funcoesObrigatorias.find(x=>x.CURSO===c&&x.FUNCAO===f)){toast('Já existe!','err');return;}
+  DB.funcoesObrigatorias.push({CURSO:c,FUNCAO:f});
+  saveDB();cm('mFO');fillFO();rFO();toast('Vínculo adicionado!');
+}
+function dFO(i){
+  confirmBox('Remover este vínculo?', ()=>{
+    DB.funcoesObrigatorias.splice(i,1);saveDB();rFO();fillFO();toast('Removido!','w');
+  });
+}
+
+// ═══════════════════════════════════════════
+// VISÃO POR CURSO
+// ═══════════════════════════════════════════
+function fillVisao(){
+  const sel=document.getElementById('selVC'), cur=sel.value;
+  sel.innerHTML='<option value="">Selecione um curso...</option>'+
+    DB.cursos.sort((a,b)=>a.CURSO.localeCompare(b.CURSO)).map(c=>`<option${c.CURSO===cur?' selected':''}>${esc(c.CURSO)}</option>`).join('');
+  if(cur)rVisao();
+}
+function rVisao(){
+  const nome=document.getElementById('selVC').value;
+  const cont=document.getElementById('visaoC'), btn=document.getElementById('btnRel');
+  if(!nome){cont.innerHTML=`<div class="empty" style="font-size:36px">🎯<br><br><span style="font-size:13px">Selecione um curso acima</span></div>`;btn.style.display='none';return;}
+  btn.style.display='';
+
+  const fo   = getFuncoesDoCurso(nome);
+  const base = getCursoBase(nome);   // se este curso É reciclagem, qual é o base
+  const rec  = getCursoRec(nome);    // se este curso TEM reciclagem, qual é ela
+  const hoje = new Date(); hoje.setHours(0,0,0,0);
+
+  // ── Decide qual é o "curso principal" a exibir (sempre o base, se houver par) ──
+  // Se o usuário selecionou a reciclagem, redirecionamos para o base com visão unificada
+  const cursoBase = base || nome;      // o base real a considerar
+  const cursoRec  = base ? nome : rec; // a reciclagem correspondente (se existir)
+
+  // ── Monta lista de colaboradores obrigados/com registro no curso BASE ──
+  const foBase = getFuncoesDoCurso(cursoBase);
+  const temFO  = foBase.length > 0;
+
+  let lista = [];
+  if (temFO) {
+    const obrigados = DB.colaboradores.filter(c=>c.SITUACAO==='Ativo' && foBase.includes(c.FUNCAO));
+    const nomesObrig = new Set(obrigados.map(c=>c.FUNCIONARIO));
+    const extras = DB.colaboradores.filter(c=>
+      c.SITUACAO==='Ativo' && !nomesObrig.has(c.FUNCIONARIO) &&
+      DB.registros.some(r=>r.FUNCIONARIO===c.FUNCIONARIO && r.TREINAMENTO===cursoBase)
+    );
+    lista = [
+      ...obrigados.map(c=>({...c, obrigatorio:true})),
+      ...extras.map(c=>({...c, obrigatorio:false})),
+    ];
+  } else {
+    const comReg = DB.colaboradores.filter(c=>
+      c.SITUACAO==='Ativo' &&
+      DB.registros.some(r=>r.FUNCIONARIO===c.FUNCIONARIO && r.TREINAMENTO===cursoBase)
+    );
+    lista = comReg.map(c=>({...c, obrigatorio:false}));
+  }
+
+  // ── Para cada colaborador, calcula status do BASE e da RECICLAGEM ──
+  function regMaisRecente(colab, curso) {
+    const regs = DB.registros.filter(r=>r.FUNCIONARIO===colab && r.TREINAMENTO===curso)
+      .sort((a,b)=>b.DATA_REALIZACAO.localeCompare(a.DATA_REALIZACAO));
+    return regs[0]||null;
+  }
+  function calcStatus(venc) {
+    if(!venc || venc==='PENDENTE') return {status:'EM DIA',dias:null}; // sem prazo = em dia
+    try {
+      const v=new Date(venc+'T00:00:00');
+      if(isNaN(v.getTime())) return {status:'EM DIA',dias:null};
+      const dias=Math.round((v-hoje)/86400000);
+      return {status: dias<0?'VENCIDO':dias<=90?'A VENCER':'EM DIA', dias};
+    } catch(e) { return {status:'EM DIA',dias:null}; }
+  }
+
+  const rows = lista.map(c=>{
+    const rBase = regMaisRecente(c.FUNCIONARIO, cursoBase);
+    const rRec  = cursoRec ? regMaisRecente(c.FUNCIONARIO, cursoRec) : null;
+
+    // Status do curso base
+    let stBase, diasBase, realBase='', vencBase='';
+    if (!rBase) {
+      stBase='PENDENTE'; diasBase=null;
+    } else if (cursoRec) {
+      // Tem reciclagem: base = EM DIA para sempre se fez
+      stBase='EM DIA'; diasBase=null;
+      realBase=rBase.DATA_REALIZACAO; vencBase=rBase.DATA_VENCIMENTO||'';
+    } else {
+      const r=calcStatus(rBase.DATA_VENCIMENTO);
+      stBase=r.status; diasBase=r.dias;
+      realBase=rBase.DATA_REALIZACAO; vencBase=rBase.DATA_VENCIMENTO||'';
+    }
+
+    // Status da reciclagem
+    let stRec='—', diasRec=null, realRec='', vencRec='', proxRec='';
+    let baseVencido = false; // escopo externo para uso no statusGeral
+    if (cursoRec) {
+      if (!rBase) {
+        // Sem curso base: reciclagem não se aplica (base é PENDENTE)
+        stRec='—';
+      } else if (!rRec) {
+        // Fez o base mas nunca fez a reciclagem:
+        // Verifica se o vencimento do curso base já passou
+        const vencBase_dt = rBase.DATA_VENCIMENTO && rBase.DATA_VENCIMENTO !== 'PENDENTE'
+          ? new Date(rBase.DATA_VENCIMENTO + 'T00:00:00') : null;
+        baseVencido = vencBase_dt && !isNaN(vencBase_dt.getTime())
+          && Math.round((vencBase_dt - hoje) / 86400000) < 0;
+        if (baseVencido) {
+          // Base venceu → reciclagem PENDENTE e status geral VENCIDO
+          stRec = 'PENDENTE';
+          // proxRec mostra a data em que deveria ter sido feita
+          proxRec = rBase.DATA_VENCIMENTO || '';
+        } else {
+          // Base ainda no prazo → reciclagem EM DIA (não precisa ainda)
+          stRec = 'EM DIA';
+        }
+      } else {
+        // Tem registro de reciclagem: verifica se está vencida ou não
+        const r=calcStatus(rRec.DATA_VENCIMENTO);
+        stRec=r.status; diasRec=r.dias;
+        realRec=rRec.DATA_REALIZACAO; vencRec=rRec.DATA_VENCIMENTO||'';
+      }
+      // Próxima reciclagem = data de vencimento da reciclagem atual (ou do base se nunca fez rec)
+      if (vencRec) proxRec=vencRec;
+      else if (vencBase) proxRec=vencBase;
+    }
+
+    // Status geral = pior dos dois
+    // statusGeral: combina base + reciclagem, priorizando o mais crítico
+    // Se reciclagem PENDENTE por base vencido → status geral = VENCIDO
+    let statusGeral, diasGeral;
+    if (cursoRec && stRec === 'PENDENTE' && baseVencido) {
+      statusGeral = 'VENCIDO'; diasGeral = null;
+    } else {
+      const ordemSt = {VENCIDO:0,'A VENCER':1,PENDENTE:2,'EM DIA':3,'—':99};
+      statusGeral = (ordemSt[stBase]||99)<=(ordemSt[stRec]||99) ? stBase : stRec;
+      diasGeral   = statusGeral===stBase ? diasBase : diasRec;
+    }
+
+    return {...c, stBase, diasBase, realBase, vencBase,
+                  stRec, diasRec, realRec, vencRec, proxRec,
+                  statusGeral, diasGeral};
+  }).sort((a,b)=>{
+    const o={VENCIDO:0,'A VENCER':1,PENDENTE:2,'EM DIA':3};
+    return (o[a.statusGeral]||4)-(o[b.statusGeral]||4);
+  });
+
+  // ── Cards ──
+  const obrig    = rows.filter(r=>r.obrigatorio!==false);
+  const controle = rows.filter(r=>r.obrigatorio===false);
+  const e=obrig.filter(r=>r.statusGeral==='EM DIA').length;
+  const a=obrig.filter(r=>r.statusGeral==='A VENCER').length;
+  const v=obrig.filter(r=>r.statusGeral==='VENCIDO').length;
+  const p=obrig.filter(r=>r.statusGeral==='PENDENTE').length;
+
+  // ── Cabeçalho da tabela ──
+  const thBase = cursoRec
+    ? `<th style="text-align:center">${esc(cursoBase)}</th>`
+    : `<th>REALIZAÇÃO</th><th>VENCIMENTO</th>`;
+  const thRec = cursoRec
+    ? `<th style="text-align:center">${esc(cursoRec)}</th><th style="text-align:center">PRÓX. RECICLAGEM</th>`
+    : '';
+  const thStatus = `<th style="text-align:center">STATUS GERAL</th>`;
+
+  // ── Linhas da tabela ──
+  function cellBase(r) {
+    if (!cursoRec) return `<td style="font-family:monospace;font-size:11px">${r.realBase?fD(r.realBase):'—'}</td>
+      <td style="font-family:monospace;font-size:11px">${r.vencBase?fD(r.vencBase):'—'}</td>`;
+    // Com reciclagem: mostra data da realização + status do base
+    if (r.stBase==='PENDENTE') return `<td style="text-align:center">${bStatus('PENDENTE',null)}</td>`;
+    return `<td style="text-align:center;font-size:11px;font-family:monospace">${fD(r.realBase)}</td>`;
+  }
+  function cellRec(r) {
+    if (!cursoRec) return '';
+    if (r.stBase==='PENDENTE') return `<td style="text-align:center;color:var(--mu)">—</td><td>—</td>`;
+    if (r.stRec==='PENDENTE')  return `<td style="text-align:center">${bStatus('PENDENTE',null)}</td><td style="font-family:monospace;font-size:11px">${r.proxRec?fD(r.proxRec):'—'}</td>`;
+    return `<td style="text-align:center;font-size:11px;font-family:monospace">${r.realRec?fD(r.realRec):'—'}</td>
+      <td style="text-align:center;font-size:11px;font-family:monospace">${r.proxRec?fD(r.proxRec):'—'}</td>`;
+  }
+
+  const tituloVisao = base
+    ? `${esc(cursoBase)} <span style="color:var(--mu);font-size:12px;font-weight:400">+ ${esc(cursoRec)}</span>`
+    : cursoRec
+      ? `${esc(cursoBase)} <span style="color:var(--mu);font-size:12px;font-weight:400">+ ${esc(cursoRec)}</span>`
+      : esc(nome);
+
+  cont.innerHTML=`
+  <div style="margin:14px 0 10px;font-size:15px;font-weight:700;color:var(--ac)">${tituloVisao}</div>
+  <div class="cards" id="visaoCards" style="cursor:pointer">
+    <div class="card" onclick="filtrarVisao('TODOS')" id="vc_todos" style="border:2px solid var(--ac);transition:all .15s">
+      <div class="cl">Obrigados</div><div class="cv" style="color:var(--ac)">${obrig.length}</div>
+      <div style="font-size:9px;color:var(--mu);margin-top:4px">clique para filtrar</div>
+    </div>
+    <div class="card" onclick="filtrarVisao('EM DIA')" id="vc_emdia" style="border:2px solid transparent;transition:all .15s">
+      <div class="cl">Em Dia</div><div class="cv" style="color:var(--gn)">${e}</div>
+      <div style="font-size:9px;color:var(--mu);margin-top:4px">clique para filtrar</div>
+    </div>
+    <div class="card" onclick="filtrarVisao('A VENCER')" id="vc_avencer" style="border:2px solid transparent;transition:all .15s">
+      <div class="cl">A Vencer</div><div class="cv" style="color:var(--yl)">${a}</div>
+      <div style="font-size:9px;color:var(--mu);margin-top:4px">clique para filtrar</div>
+    </div>
+    <div class="card" onclick="filtrarVisao('VENCIDO')" id="vc_vencido" style="border:2px solid transparent;transition:all .15s">
+      <div class="cl">Vencidos</div><div class="cv" style="color:var(--rd)">${v}</div>
+      <div style="font-size:9px;color:var(--mu);margin-top:4px">clique para filtrar</div>
+    </div>
+    <div class="card" onclick="filtrarVisao('PENDENTE')" id="vc_pendente" style="border:2px solid transparent;transition:all .15s">
+      <div class="cl">Pendentes</div><div class="cv" style="color:var(--mu)">${p}</div>
+      <div style="font-size:9px;color:var(--mu);margin-top:4px">clique para filtrar</div>
+    </div>
+    ${controle.length?`<div class="card" onclick="filtrarVisao('CONTROLE')" id="vc_controle" style="border:2px solid transparent;transition:all .15s">
+      <div class="cl">Só Controle</div><div class="cv" style="color:var(--mu)">${controle.length}</div>
+      <div style="font-size:9px;color:var(--mu);margin-top:4px">clique para filtrar</div>
+    </div>`:''}
+  </div>
+  <div id="visaoFiltroLabel" style="margin-bottom:10px;font-size:11px;color:var(--mu);display:none">
+    🔍 Filtrando por: <strong id="visaoFiltroNome" style="color:var(--tx)"></strong>
+    <button onclick="filtrarVisao('TODOS')" style="background:none;border:none;color:var(--ac);cursor:pointer;font-size:11px;margin-left:8px">✕ limpar filtro</button>
+  </div>
+  ${foBase.length
+    ?`<div style="margin-bottom:10px;font-size:12px;color:var(--mu)">🔧 Funções: <strong style="color:var(--tx)">${foBase.join(', ')}</strong></div>`
+    :`<div style="margin-bottom:10px;font-size:12px;color:var(--mu)">📋 Curso sem funções obrigatórias — exibindo quem tem registro</div>`}
+  <div class="tw tw-x" id="visaoTabela"><table><thead><tr>
+    <th>COLABORADOR</th><th>FUNÇÃO</th><th>SETOR</th>
+    ${thBase}${thRec}${thStatus}<th>TIPO</th>
+  </tr></thead><tbody id="visaoTbody">
+  ${rows.map(r=>`<tr data-status="${r.statusGeral||r.status}" data-obrig="${r.obrigatorio!==false?'1':'0'}">
+    <td><strong style="font-size:12px">${esc(r.FUNCIONARIO)}</strong></td>
+    <td style="font-size:11px">${esc(r.FUNCAO)}</td>
+    <td style="font-size:11px;color:var(--mu)">${esc(r.SETOR)}</td>
+    ${cellBase(r)}${cellRec(r)}
+    <td style="text-align:center">${bStatus(r.statusGeral,r.diasGeral)}</td>
+    <td>${r.obrigatorio!==false
+      ?'<span class="bdg gn" style="font-size:9px">OBRIGATÓRIO</span>'
+      :'<span class="bdg mu" style="font-size:9px">CONTROLE</span>'}</td>
+  </tr>`).join('')}
+  </tbody></table></div>`;
+}
+
+function filtrarVisao(filtro) {
+  // Atualiza visual dos cards
+  const map = {
+    'TODOS':    {id:'vc_todos',   cor:'var(--ac)'},
+    'EM DIA':   {id:'vc_emdia',  cor:'var(--gn)'},
+    'A VENCER': {id:'vc_avencer',cor:'var(--yl)'},
+    'VENCIDO':  {id:'vc_vencido',cor:'var(--rd)'},
+    'PENDENTE': {id:'vc_pendente',cor:'var(--mu)'},
+    'CONTROLE': {id:'vc_controle',cor:'var(--mu)'},
+  };
+  Object.entries(map).forEach(([k,{id,cor}])=>{
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.style.border = k===filtro ? `2px solid ${cor}` : '2px solid transparent';
+    el.style.background = k===filtro ? `${cor}18` : '';
+  });
+
+  // Mostra/esconde label do filtro
+  const lbl = document.getElementById('visaoFiltroLabel');
+  const lblNome = document.getElementById('visaoFiltroNome');
+  if (filtro === 'TODOS') {
+    if (lbl) lbl.style.display = 'none';
+  } else {
+    if (lbl) lbl.style.display = 'block';
+    if (lblNome) lblNome.textContent = filtro === 'CONTROLE' ? 'Só Controle' : filtro;
+  }
+
+  // Filtra as linhas da tabela
+  const tbody = document.getElementById('visaoTbody');
+  if (!tbody) return;
+  let visiveis = 0;
+  tbody.querySelectorAll('tr').forEach(tr=>{
+    const st  = tr.getAttribute('data-status');
+    const obr = tr.getAttribute('data-obrig');
+    let mostrar = false;
+    if (filtro === 'TODOS')    mostrar = true;
+    else if (filtro === 'CONTROLE') mostrar = obr === '0';
+    else mostrar = st === filtro;
+    tr.style.display = mostrar ? '' : 'none';
+    if (mostrar) visiveis++;
+  });
+
+  // Mensagem se vazio
+  let emptyRow = document.getElementById('visaoEmptyRow');
+  if (!emptyRow) {
+    emptyRow = document.createElement('tr');
+    emptyRow.id = 'visaoEmptyRow';
+    emptyRow.innerHTML = `<td colspan="10" style="text-align:center;padding:24px;color:var(--mu);font-size:13px">Nenhum colaborador neste filtro</td>`;
+    tbody.appendChild(emptyRow);
+  }
+  emptyRow.style.display = visiveis === 0 ? '' : 'none';
+}
+
+function filtrarVisao(filtro) {
+  // Atualiza visual dos cards
+  const map = {
+    'TODOS':    {id:'vc_todos',   cor:'var(--ac)'},
+    'EM DIA':   {id:'vc_emdia',  cor:'var(--gn)'},
+    'A VENCER': {id:'vc_avencer',cor:'var(--yl)'},
+    'VENCIDO':  {id:'vc_vencido',cor:'var(--rd)'},
+    'PENDENTE': {id:'vc_pendente',cor:'var(--mu)'},
+    'CONTROLE': {id:'vc_controle',cor:'var(--mu)'},
+  };
+  Object.entries(map).forEach(([k,{id,cor}])=>{
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.style.border = k===filtro ? `2px solid ${cor}` : '2px solid transparent';
+    el.style.background = k===filtro ? `${cor}18` : '';
+  });
+
+  // Mostra/esconde label do filtro
+  const lbl = document.getElementById('visaoFiltroLabel');
+  const lblNome = document.getElementById('visaoFiltroNome');
+  if (filtro === 'TODOS') {
+    if (lbl) lbl.style.display = 'none';
+  } else {
+    if (lbl) lbl.style.display = 'block';
+    if (lblNome) lblNome.textContent = filtro === 'CONTROLE' ? 'Só Controle' : filtro;
+  }
+
+  // Filtra as linhas da tabela
+  const tbody = document.getElementById('visaoTbody');
+  if (!tbody) return;
+  let visiveis = 0;
+  tbody.querySelectorAll('tr').forEach(tr=>{
+    const st  = tr.getAttribute('data-status');
+    const obr = tr.getAttribute('data-obrig');
+    let mostrar = false;
+    if (filtro === 'TODOS')    mostrar = true;
+    else if (filtro === 'CONTROLE') mostrar = obr === '0';
+    else mostrar = st === filtro;
+    tr.style.display = mostrar ? '' : 'none';
+    if (mostrar) visiveis++;
+  });
+
+  // Mensagem se vazio
+  let emptyRow = document.getElementById('visaoEmptyRow');
+  if (!emptyRow) {
+    emptyRow = document.createElement('tr');
+    emptyRow.id = 'visaoEmptyRow';
+    emptyRow.innerHTML = `<td colspan="10" style="text-align:center;padding:24px;color:var(--mu);font-size:13px">Nenhum colaborador neste filtro</td>`;
+    tbody.appendChild(emptyRow);
+  }
+  emptyRow.style.display = visiveis === 0 ? '' : 'none';
+}
+
+function printRel(){
+  const nome = document.getElementById('selVC').value;
+  if (!nome) return;
+  // Usa statusGeral (visão unificada base+rec) ou status simples
+  const rows = colabPorCurso(nome).filter(r => {
+    const st = r.statusGeral || r.status;
+    return st !== 'EM DIA';
+  });
+  if (!rows.length) { toast('Nenhum colaborador a convocar!'); return; }
+
+  const hoje = new Date().toLocaleDateString('pt-BR');
+  const sistema = document.querySelector('.sub') ? document.querySelector('.sub').textContent : 'THOR';
+  // Usa Blob URL (não requer pop-up habilitado)
+
+  const css = '<style>body{font-family:Arial,sans-serif;font-size:12px;margin:28px}' +
+    'h1{font-size:18px;margin-bottom:2px}h2{font-size:12px;color:#555;font-weight:normal;margin-bottom:18px}' +
+    'table{width:100%;border-collapse:collapse}th{background:#1a1d27;color:#fff;padding:8px 10px;text-align:left;font-size:11px}' +
+    'td{padding:7px 10px;border-bottom:1px solid #e0e0e0}tr:nth-child(even) td{background:#f8f8f8}' +
+    '.ve{color:#c00;font-weight:700}.av{color:#884400;font-weight:700}.pe{color:#555}' +
+    '@media print{.np{display:none}}</style>';
+
+  let tbody = '';
+  rows.forEach((r, i) => {
+    const st = r.statusGeral || r.status || '—';
+    const cls = st==='VENCIDO'?'ve': st==='A VENCER'?'av':'pe';
+    const real = r.realBase || r.real || r.DATA_REALIZACAO || '';
+    const venc = r.vencRec || r.venc || r.DATA_VENCIMENTO || '';
+    tbody += '<tr>' +
+      '<td>' + (i+1) + '</td>' +
+      '<td><strong>' + r.FUNCIONARIO + '</strong></td>' +
+      '<td>' + (r.FUNCAO||'—') + '</td>' +
+      '<td>' + (r.SETOR||'—') + '</td>' +
+      '<td>' + (real?fD(real):'—') + '</td>' +
+      '<td>' + (venc?fD(venc):'—') + '</td>' +
+      '<td class="' + cls + '">' + st + '</td>' +
+      '</tr>';
+  });
+
+  const html = '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Convocacao - ' + nome + '</title>' + css + '</head><body>' +
+    '<div class="np" style="margin-bottom:16px"><button onclick="window.print()">Imprimir</button> <button onclick="window.close()">Fechar</button></div>' +
+    '<h1>THOR - Relatorio de Convocacao</h1>' +
+    '<h2>' + sistema + '</h2>' +
+    '<h2>Curso: <strong>' + nome + '</strong> | Data: ' + hoje + ' | ' + rows.length + ' colaboradores a convocar</h2>' +
+    '<table><thead><tr><th>#</th><th>COLABORADOR</th><th>FUNCAO</th><th>SETOR</th><th>ULTIMA REALIZACAO</th><th>VENCIMENTO</th><th>STATUS</th></tr></thead>' +
+    '<tbody>' + tbody + '</tbody></table>' +
+    '<p style="margin-top:20px;font-size:10px;color:#999">Gerado em ' + hoje + ' pelo sistema THOR - Gestao de Treinamentos</p>' +
+    '</body></html>';
+
+  abrirRelatorio(html, 'Relatorio_Convocacao_' + nome.replace(/[^a-zA-Z0-9]/g,'_'));
+}
+
+// ═══════════════════════════════════════════
+// REGISTROS
+// ═══════════════════════════════════════════
+function fillRC(){
+  const c=[...new Set(DB.registros.map(r=>r.TREINAMENTO))].sort(), sel=document.getElementById('fRC'), cur=sel.value;
+  sel.innerHTML='<option value="">Todos os cursos</option>'+c.map(x=>`<option${x===cur?' selected':''}>${esc(x)}</option>`).join('');
+}
+function getRegs(){
+  const q=(document.getElementById('sReg').value||'').toLowerCase();
+  const fc=document.getElementById('fRC').value, fs=document.getElementById('fRS').value;
+  // Só mostra registros de colaboradores Ativo ou Afastado
+  const ativosAfastados = new Set(DB.colaboradores.filter(c=>c.SITUACAO==='Ativo'||c.SITUACAO==='Afastado').map(c=>c.FUNCIONARIO));
+  return DB.registros.filter(r=>{
+    if (!ativosAfastados.has(r.FUNCIONARIO)) return false; // exclui desligados
+    const s=statusCC(r.FUNCIONARIO,r.TREINAMENTO).status;
+    return(!q||[r.FUNCIONARIO,r.TREINAMENTO].some(v=>v.toLowerCase().includes(q)))&&(!fc||r.TREINAMENTO===fc)&&(!fs||s===fs);
+  }).sort((a,b)=>a.FUNCIONARIO.localeCompare(b.FUNCIONARIO));
+}
+function pgReg(d){pg.r=Math.max(1,pg.r+d);rReg();}
+function rReg(){
+  const list=getRegs(), page=list.slice((pg.r-1)*PG,pg.r*PG);
+  const tb=document.getElementById('tbReg');
+  tb.innerHTML=page.length?page.map(r=>{
+    const i=DB.registros.findIndex(x=>x.FUNCIONARIO===r.FUNCIONARIO&&x.TREINAMENTO===r.TREINAMENTO&&x.DATA_REALIZACAO===r.DATA_REALIZACAO);
+    const sr=statusCC(r.FUNCIONARIO,r.TREINAMENTO);
+    return`<tr><td><strong style="font-size:12px">${esc(r.FUNCIONARIO)}</strong></td>
+      <td style="font-size:12px">${esc(r.TREINAMENTO)}</td>
+      <td style="font-family:monospace;font-size:11px">${fD(r.DATA_REALIZACAO)}</td>
+      <td style="font-family:monospace;font-size:11px">${fD(r.DATA_VENCIMENTO)}</td>
+      <td>${bStatus(sr.status,sr.dias)}</td>
+      <td style="font-size:11px;color:var(--mu)">${esc(r.INSTRUTOR||'—')}</td>
+      <td><div style="display:flex;gap:4px">
+        <button class="btn bs sm" onclick="oReg(${i})">✏️</button>
+        <button class="btn bd sm" onclick="dReg(${i})">🗑</button>
+      </div></td></tr>`;
+  }).join(''):`<tr><td colspan="7" class="empty">Nenhum registro encontrado</td></tr>`;
+  document.getElementById('pgReg').innerHTML=pgrHTML(list.length,pg.r,'pgReg');
+}
+let rIdx=-1;
+function oReg(i){
+  rIdx=i; const r=i>=0?DB.registros[i]:{};
+  document.getElementById('mRT').textContent=i>=0?'Editar Registro':'Registrar Curso';
+  const sc=document.getElementById('rCol');
+  sc.innerHTML='<option value="">Selecione...</option>'+
+    [...DB.colaboradores].sort((a,b)=>a.FUNCIONARIO.localeCompare(b.FUNCIONARIO))
+    .map(c=>`<option${c.FUNCIONARIO===(r.FUNCIONARIO||'')?' selected':''}>${esc(c.FUNCIONARIO)}</option>`).join('');
+  const sr=document.getElementById('rCur');
+  sr.innerHTML='<option value="">Selecione...</option>'+
+    [...DB.cursos].sort((a,b)=>a.CURSO.localeCompare(b.CURSO))
+    .map(c=>`<option${c.CURSO===(r.TREINAMENTO||'')?' selected':''}>${esc(c.CURSO)}</option>`).join('');
+  document.getElementById('rData').value=r.DATA_REALIZACAO||'';
+  document.getElementById('rVal').value=r.VALIDADE_ANOS||'';
+  document.getElementById('rVenc').value=r.DATA_VENCIMENTO||'';
+  document.getElementById('rInst').value=r.INSTRUTOR||'';
+  document.getElementById('rObs').value=r.OBSERVACOES||'';
+  document.getElementById('mR').classList.add('on');
+}
+function rAutoVal(){
+  const c=DB.cursos.find(x=>x.CURSO===document.getElementById('rCur').value);
+  if(c){document.getElementById('rVal').value=c.VALIDADE;rCalcV();}
+}
+function rCalcV(){
+  const d=document.getElementById('rData').value, v=parseInt(document.getElementById('rVal').value)||0;
+  if(d&&v){const dt=new Date(d+'T00:00:00');dt.setFullYear(dt.getFullYear()+v);document.getElementById('rVenc').value=dt.toISOString().split('T')[0];}
+}
+function svReg(){
+  const col=document.getElementById('rCol').value, cur=document.getElementById('rCur').value, data=document.getElementById('rData').value;
+  if(!col||!cur||!data){toast('Preencha Colaborador, Curso e Data','err');return;}
+  const obj={FUNCIONARIO:col,TREINAMENTO:cur,DATA_REALIZACAO:data,
+    VALIDADE_ANOS:parseInt(document.getElementById('rVal').value)||0,
+    DATA_VENCIMENTO:document.getElementById('rVenc').value,
+    INSTRUTOR:document.getElementById('rInst').value,
+    OBSERVACOES:document.getElementById('rObs').value};
+  if(rIdx>=0)DB.registros[rIdx]=obj; else DB.registros.push(obj);
+  saveDB();cm('mR');fillRC();rReg();updHdr();toast(rIdx>=0?'Atualizado!':'Adicionado!');
+}
+function dReg(i){
+  confirmBox('Remover este registro?', ()=>{
+    DB.registros.splice(i,1);saveDB();rReg();updHdr();toast('Removido!','w');
+  });
+}
+
+// ═══════════════════════════════════════════
+// VENCIMENTOS
+// ═══════════════════════════════════════════
+function fillVencFilter() {
+  const cursos = [...new Set(DB.registros.map(r=>r.TREINAMENTO))].sort();
+  const sel = document.getElementById('fVencCurso');
+  const cur = sel ? sel.value : '';
+  if (sel) sel.innerHTML = '<option value="">Todos os cursos</option>' +
+    cursos.map(c=>`<option value="${esc(c)}"${c===cur?' selected':''}>${esc(c)}</option>`).join('');
+}
+
+function rVenc(){
+  fillVencFilter();
+  const hoje = new Date(); hoje.setHours(0,0,0,0);
+  const fCurso  = document.getElementById('fVencCurso')?.value  || '';
+  const fStatus = document.getElementById('fVencStatus')?.value || '';
+
+  const ativosAfastados = new Set(DB.colaboradores.filter(c=>c.SITUACAO==='Ativo'||c.SITUACAO==='Afastado').map(c=>c.FUNCIONARIO));
+
+  const ve=[], av=[];
+  const jaAdicionado = new Set(); // evita duplicatas
+
+  // 1. Vencimentos diretos dos registros
+  DB.registros.forEach(r=>{
+    if (!ativosAfastados.has(r.FUNCIONARIO)) return;
+    if (fCurso && r.TREINAMENTO !== fCurso) return;
+    const sr = statusCC(r.FUNCIONARIO, r.TREINAMENTO);
+    const key = r.FUNCIONARIO + '|' + r.TREINAMENTO;
+    if (jaAdicionado.has(key)) return;
+    if (sr.status==='VENCIDO')  { ve.push({...r, venc:sr.venc, dias:sr.dias, real:sr.real}); jaAdicionado.add(key); }
+    if (sr.status==='A VENCER') { av.push({...r, venc:sr.venc, dias:sr.dias, real:sr.real}); jaAdicionado.add(key); }
+  });
+
+  // 2. Casos de reciclagem PENDENTE por base vencido (sem registro de reciclagem)
+  // Ex: NR 11 base vencido → reciclagem pendente → deve aparecer nos vencimentos
+  DB.pares.forEach(par=>{
+    const cursoRec = par.reciclagem;
+    const cursoBase = par.base;
+    if (fCurso && cursoRec !== fCurso && cursoBase !== fCurso) return;
+    const cursoAlvo = fCurso === cursoBase ? cursoRec : (fCurso === cursoRec ? cursoRec : cursoRec);
+
+    DB.colaboradores.filter(c=>ativosAfastados.has(c.FUNCIONARIO)).forEach(c=>{
+      const key = c.FUNCIONARIO + '|' + cursoRec;
+      if (jaAdicionado.has(key)) return;
+
+      // Tem o base?
+      const regBase = DB.registros.filter(r=>r.FUNCIONARIO===c.FUNCIONARIO && r.TREINAMENTO===cursoBase)
+        .sort((a,b)=>b.DATA_REALIZACAO.localeCompare(a.DATA_REALIZACAO))[0];
+      if (!regBase) return;
+
+      // Já tem reciclagem? (já foi tratado acima)
+      const temRec = DB.registros.some(r=>r.FUNCIONARIO===c.FUNCIONARIO && r.TREINAMENTO===cursoRec);
+      if (temRec) return;
+
+      // Base vencido sem reciclagem → aparece como VENCIDO na reciclagem
+      if (!regBase.DATA_VENCIMENTO) return;
+      const vencDt = new Date(regBase.DATA_VENCIMENTO+'T00:00:00');
+      const diasV = Math.round((vencDt - hoje) / 86400000);
+      if (diasV >= 0) return; // base ainda no prazo → não é pendente/vencido
+
+      if (fCurso && cursoRec !== fCurso) return;
+
+      ve.push({
+        FUNCIONARIO: c.FUNCIONARIO, TREINAMENTO: cursoRec,
+        DATA_REALIZACAO: '', venc: regBase.DATA_VENCIMENTO,
+        dias: diasV, real: regBase.DATA_REALIZACAO,
+        VALIDADE_ANOS: 0, DATA_VENCIMENTO: regBase.DATA_VENCIMENTO,
+        INSTRUTOR:'', OBSERVACOES:'Reciclagem pendente (base vencido)'
+      });
+      jaAdicionado.add(key);
+    });
+  });
+
+  ve.sort((a,b)=>a.FUNCIONARIO.localeCompare(b.FUNCIONARIO));
+  av.sort((a,b)=>a.venc.localeCompare(b.venc));
+
+  // Mostra botão de relatório se houver vencidos
+  const btnRel = document.getElementById('btnVencRel');
+  if (btnRel) btnRel.style.display = ve.length ? '' : 'none';
+
+  const mostrarVe = !fStatus || fStatus === 'VENCIDO';
+  const mostrarAv = !fStatus || fStatus === 'A VENCER';
+
+  const nomesCurso = fCurso ? `— ${fCurso}` : '';
+
+  let h = `<div class="cards">
+    <div class="card" style="cursor:pointer;border:2px solid ${!fStatus||fStatus==='VENCIDO'?'var(--rd)':'transparent'}" onclick="document.getElementById('fVencStatus').value='VENCIDO';rVenc()">
+      <div class="cl">🔴 Vencidos ${nomesCurso}</div>
+      <div class="cv" style="color:var(--rd)">${ve.length}</div>
+    </div>
+    <div class="card" style="cursor:pointer;border:2px solid ${!fStatus||fStatus==='A VENCER'?'var(--yl)':'transparent'}" onclick="document.getElementById('fVencStatus').value='A VENCER';rVenc()">
+      <div class="cl">⚠️ A Vencer (90d) ${nomesCurso}</div>
+      <div class="cv" style="color:var(--yl)">${av.length}</div>
+    </div>
+  </div>`;
+
+  if (mostrarAv && av.length) h += `
+    <div style="margin:16px 0 10px;font-weight:700;color:var(--yl)">⚠️ A Vencer nos próximos 90 dias</div>
+    <div class="tw tw-x" style="margin-bottom:20px">
+      <table><thead><tr><th>COLABORADOR</th><th>FUNÇÃO</th><th>TREINAMENTO</th><th>REALIZAÇÃO</th><th>VENCIMENTO</th><th>DIAS</th></tr></thead>
+      <tbody>${av.map(r=>{
+        const c = DB.colaboradores.find(x=>x.FUNCIONARIO===r.FUNCIONARIO)||{};
+        return `<tr>
+          <td><strong style="font-size:12px">${esc(r.FUNCIONARIO)}</strong></td>
+          <td style="font-size:11px;color:var(--mu)">${esc(c.FUNCAO||'—')}</td>
+          <td style="font-size:12px">${esc(r.TREINAMENTO)}</td>
+          <td style="font-family:monospace;font-size:11px">${fD(r.DATA_REALIZACAO)}</td>
+          <td style="font-family:monospace;font-size:11px">${fD(r.venc)}</td>
+          <td>${bStatus('A VENCER',r.dias)}</td>
+        </tr>`;
+      }).join('')}</tbody></table>
+    </div>`;
+
+  if (mostrarVe && ve.length) h += `
+    <div style="margin:0 0 10px;font-weight:700;color:var(--rd)">🚨 Vencidos ${fCurso?'— '+fCurso:''}</div>
+    <div class="tw tw-x">
+      <table><thead><tr><th>COLABORADOR</th><th>FUNÇÃO</th><th>SETOR</th><th>TREINAMENTO</th><th>REALIZAÇÃO</th><th>VENCIMENTO</th><th>VENCIDO HÁ</th></tr></thead>
+      <tbody>${ve.map(r=>{
+        const c = DB.colaboradores.find(x=>x.FUNCIONARIO===r.FUNCIONARIO)||{};
+        return `<tr>
+          <td><strong style="font-size:12px">${esc(r.FUNCIONARIO)}</strong></td>
+          <td style="font-size:11px">${esc(c.FUNCAO||'—')}</td>
+          <td style="font-size:11px;color:var(--mu)">${esc(c.SETOR||'—')}</td>
+          <td style="font-size:12px">${esc(r.TREINAMENTO)}</td>
+          <td style="font-family:monospace;font-size:11px">${fD(r.DATA_REALIZACAO)}</td>
+          <td style="font-family:monospace;font-size:11px">${fD(r.venc)}</td>
+          <td>${bStatus('VENCIDO',r.dias)}</td>
+        </tr>`;
+      }).join('')}</tbody></table>
+    </div>`;
+
+  if (!ve.length && !av.length) h += `<div class="empty"><div style="font-size:36px">✅</div><br>Nenhum vencimento encontrado para este filtro!</div>`;
+  document.getElementById('vencC').innerHTML = h;
+}
+
+function printRelVenc() {
+  const fCurso  = (document.getElementById('fVencCurso') ? document.getElementById('fVencCurso').value : '') || '';
+  const hoje = new Date(); hoje.setHours(0,0,0,0);
+  const ativosAfastados = new Set(DB.colaboradores.filter(c=>c.SITUACAO==='Ativo'||c.SITUACAO==='Afastado').map(c=>c.FUNCIONARIO));
+  const jaAdicionado = new Set();
+
+  const ve = [];
+
+  // 1. Vencidos diretos nos registros
+  DB.registros.forEach(r=>{
+    if (!ativosAfastados.has(r.FUNCIONARIO)) return;
+    if (fCurso && r.TREINAMENTO !== fCurso) return;
+    const sr = statusCC(r.FUNCIONARIO, r.TREINAMENTO);
+    const key = r.FUNCIONARIO + '|' + r.TREINAMENTO;
+    if (sr.status==='VENCIDO' && !jaAdicionado.has(key)) {
+      ve.push({...r, venc:sr.venc, dias:sr.dias, real:sr.real||r.DATA_REALIZACAO});
+      jaAdicionado.add(key);
+    }
+  });
+
+  // 2. Reciclagem vencida por base expirado (sem registro de reciclagem)
+  DB.pares.forEach(par=>{
+    const cursoRec = par.reciclagem;
+    const cursoBase = par.base;
+    if (fCurso && cursoRec !== fCurso) return;
+    DB.colaboradores.filter(c=>ativosAfastados.has(c.FUNCIONARIO)).forEach(c=>{
+      const key = c.FUNCIONARIO + '|' + cursoRec;
+      if (jaAdicionado.has(key)) return;
+      const regBase = DB.registros.filter(r=>r.FUNCIONARIO===c.FUNCIONARIO && r.TREINAMENTO===cursoBase)
+        .sort((a,b)=>b.DATA_REALIZACAO.localeCompare(a.DATA_REALIZACAO))[0];
+      if (!regBase || !regBase.DATA_VENCIMENTO) return;
+      const temRec = DB.registros.some(r=>r.FUNCIONARIO===c.FUNCIONARIO && r.TREINAMENTO===cursoRec);
+      if (temRec) return;
+      const diasV = Math.round((new Date(regBase.DATA_VENCIMENTO+'T00:00:00') - hoje) / 86400000);
+      if (diasV >= 0) return;
+      ve.push({
+        FUNCIONARIO:c.FUNCIONARIO, TREINAMENTO:cursoRec,
+        DATA_REALIZACAO:'', venc:regBase.DATA_VENCIMENTO,
+        dias:diasV, real:regBase.DATA_REALIZACAO,
+        VALIDADE_ANOS:0, DATA_VENCIMENTO:regBase.DATA_VENCIMENTO,
+        INSTRUTOR:'', OBSERVACOES:'Reciclagem pendente'
+      });
+      jaAdicionado.add(key);
+    });
+  });
+
+  ve.sort((a,b)=>a.FUNCIONARIO.localeCompare(b.FUNCIONARIO));
+  if (!ve.length) { toast('Nenhum vencido para este filtro!'); return; }
+
+  const dtHoje = new Date().toLocaleDateString('pt-BR');
+  const titulo = fCurso ? ('Convocacao - ' + fCurso) : 'Convocacao Geral - Cursos Vencidos';
+  const sistema = document.querySelector('.sub') ? document.querySelector('.sub').textContent : 'THOR';
+
+  // Usa Blob URL (não requer pop-up habilitado)
+  const css2 = '<style>body{font-family:Arial,sans-serif;font-size:12px;margin:32px}' +
+    'h1{font-size:18px;margin-bottom:2px}h2{font-size:12px;color:#555;font-weight:normal;margin-bottom:6px}' +
+    '.info{font-size:11px;color:#777;margin-bottom:20px;padding-bottom:10px;border-top:2px solid #f5a623;padding-top:6px}' +
+    'table{width:100%;border-collapse:collapse}' +
+    'th{background:#1a1d27;color:#fff;padding:8px 10px;text-align:left;font-size:11px}' +
+    'td{padding:7px 10px;border-bottom:1px solid #e0e0e0;font-size:12px}' +
+    'tr:nth-child(even) td{background:#f9f9f9}' +
+    '.vencido{color:#c00;font-weight:bold}.np{margin-bottom:16px}' +
+    '@media print{.np{display:none}}</style>';
+  let tbody2 = '';
+  ve.forEach((r,i) => {
+    const c2 = DB.colaboradores.find(x=>x.FUNCIONARIO===r.FUNCIONARIO)||{};
+    const diasAbs = r.dias!=null ? Math.abs(r.dias)+'d' : '—';
+    tbody2 += '<tr>' +
+      '<td>'+(i+1)+'</td>' +
+      '<td><strong>'+r.FUNCIONARIO+'</strong></td>' +
+      '<td>'+(c2.FUNCAO||'—')+'</td>' +
+      '<td>'+(c2.SETOR||'—')+'</td>' +
+      '<td>'+r.TREINAMENTO+'</td>' +
+      '<td>'+(r.real?fD(r.real):'—')+'</td>' +
+      '<td>'+(r.venc?fD(r.venc):'—')+'</td>' +
+      '<td class="vencido">ha '+diasAbs+'</td>' +
+      '</tr>';
+  });
+  const infoExtra = fCurso ? ' | Curso: ' + fCurso : '';
+  const html2 = '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>'+titulo+'</title>'+css2+'</head><body>' +
+    '<div class="np"><button onclick="window.print()">Imprimir</button> <button onclick="window.close()">Fechar</button></div>' +
+    '<h1>THOR - Relatorio de Convocacao</h1><h2>'+sistema+'</h2>' +
+    '<div class="info">Gerado em '+dtHoje+' | Total: '+ve.length+' colaboradores'+infoExtra+'</div>' +
+    '<table><thead><tr><th>#</th><th>COLABORADOR</th><th>FUNCAO</th><th>SETOR</th><th>TREINAMENTO</th><th>ULTIMA REALIZACAO</th><th>VENCIMENTO</th><th>VENCIDO HA</th></tr></thead>' +
+    '<tbody>'+tbody2+'</tbody></table>' +
+    '<p style="margin-top:20px;font-size:10px;color:#aaa">Gerado em '+dtHoje+' pelo sistema THOR</p>' +
+    '</body></html>';
+  abrirRelatorio(html2, 'Vencimentos_' + (fCurso||'Geral').replace(/[^a-zA-Z0-9]/g,'_'));
+}
+
+
+
+// ═══════════════════════════════════════════
+// HEADER
+// ═══════════════════════════════════════════
+function updHdr(){
+  const at=DB.colaboradores.filter(c=>c.SITUACAO==='Ativo').length;
+  const ativosAfastadosHdr = new Set(DB.colaboradores.filter(c=>c.SITUACAO==='Ativo'||c.SITUACAO==='Afastado').map(c=>c.FUNCIONARIO));
+  const ve=DB.registros.filter(r=>ativosAfastadosHdr.has(r.FUNCIONARIO)&&statusCC(r.FUNCIONARIO,r.TREINAMENTO).status==='VENCIDO').length;
+  const av=DB.registros.filter(r=>ativosAfastadosHdr.has(r.FUNCIONARIO)&&statusCC(r.FUNCIONARIO,r.TREINAMENTO).status==='A VENCER').length;
+  document.getElementById('hdrSt').innerHTML=`
+    <span class="bdg gn" style="padding:5px 12px;font-size:11px">${at} ativos</span>
+    ${ve?`<span class="bdg rd" style="padding:5px 12px;font-size:11px;cursor:pointer" onclick="goTab(6)">${ve} vencidos</span>`:''}
+    ${av?`<span class="bdg yl" style="padding:5px 12px;font-size:11px;cursor:pointer" onclick="goTab(6)">${av} a vencer</span>`:''}
+    <div style="display:flex;gap:6px;align-items:center">
+      <span id="syncStatus" style="font-size:10px;color:#7c859e;font-family:monospace;white-space:nowrap"></span>
+      <button class="btn bs" style="font-size:11px;padding:5px 10px" title="Sincronização em nuvem" onclick="abrirConfSync()">☁️ Nuvem</button>
+      <button class="btn bs" style="font-size:11px;padding:5px 10px" title="Exportar todos os dados como backup JSON" onclick="exportarDados()">📥 Exportar</button>
+      <button class="btn bs" style="font-size:11px;padding:5px 10px" title="Importar backup JSON" onclick="importarDados()">📤 Importar</button>
+      <button class="btn bs" style="font-size:11px;padding:5px 10px" title="Restaurar dados originais da planilha" onclick="resetDB()">↺ Restaurar</button>
+    </div>`;
+}
+
+
+// ═══════════════════════════════════════════
+// EXPORTAR / IMPORTAR DADOS
+// ═══════════════════════════════════════════
+function exportarDados() {
+  const dados = {
+    _versao: 1,
+    _exportado: new Date().toISOString(),
+    colaboradores:       DB.colaboradores,
+    cursos:              DB.cursos,
+    registros:           DB.registros,
+    funcoesObrigatorias: DB.funcoesObrigatorias,
+    pares:               DB.pares,
+  };
+  const json = JSON.stringify(dados, null, 2);
+  const blob = new Blob([json], {type:'application/json'});
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href = url;
+  const dt = new Date().toISOString().split('T')[0];
+  a.download = 'thor_backup_' + dt + '.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('Backup exportado com sucesso!');
+}
+
+function importarDados() {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = '.json';
+  input.onchange = e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try {
+        const dados = JSON.parse(ev.target.result);
+        if (!dados.colaboradores || !dados.cursos) {
+          toast('Arquivo inválido!', 'err'); return;
+        }
+        confirmBox('Importar backup de ' + file.name + '? Isso substituirá todos os dados atuais.', () => {
+          if (dados.colaboradores)       DB.colaboradores       = dados.colaboradores;
+          if (dados.cursos)              DB.cursos              = dados.cursos;
+          if (dados.registros)           DB.registros           = dados.registros;
+          if (dados.funcoesObrigatorias) DB.funcoesObrigatorias = dados.funcoesObrigatorias;
+          if (dados.pares)               DB.pares               = dados.pares;
+          saveDB();
+          renderAll();
+          toast('Importado: ' + dados.colaboradores.length + ' colaboradores!');
+        });
+      } catch(err) {
+        toast('Erro ao ler arquivo: ' + err.message, 'err');
+      }
+    };
+    reader.readAsText(file);
+  };
+  input.click();
+}
+
+
+// Abre relatório na mesma página (evita bloqueio de pop-up)
+function abrirRelatorio(htmlStr, titulo) {
+  const area = document.getElementById('printArea');
+  area.innerHTML =
+    '<div class="print-bar">' +
+      '<span>🖨 ' + titulo + '</span>' +
+      '<button onclick="imprimirRel()">Imprimir</button>' +
+      '<button onclick="fecharRel()">✕ Fechar</button>' +
+    '</div>' +
+    htmlStr;
+  area.style.display = 'block';
+  document.body.style.overflow = 'hidden';
+}
+function imprimirRel() { window.print(); }
+function fecharRel() {
+  document.getElementById('printArea').style.display = 'none';
+  document.body.style.overflow = '';
+}
+
+
+// ═══════════════════════════════════════════
+// SINCRONIZAÇÃO EM NUVEM (JSONBin.io)
+// ═══════════════════════════════════════════
+
+// CONFIGURAÇÃO: preencher após criar conta gratuita em jsonbin.io
+// 1. Acesse https://jsonbin.io e crie conta gratuita
+// 2. Crie um "Bin" com o JSON inicial: {}
+// 3. Copie a X-Access-Key e o BIN ID aqui:
+const SYNC_CONFIG = {
+  binId: '6a0f13676877513b27ac9d6d',
+  apiKey: '$2a$10$1MLYahFkm/nCYyNHi2TuDu5xCJRndhaMDB9rudFkQ3EafFYbJmFjW',
+  enabled: true,    // Sincronização ativa
+};
+
+let syncTimeout = null;
+let isSyncing = false;
+
+async function syncPush() {
+  if (!SYNC_CONFIG.enabled || !SYNC_CONFIG.binId || !SYNC_CONFIG.apiKey) return;
+  if (isSyncing) return;
+  isSyncing = true;
+  try {
+    const payload = {
+      colaboradores: DB.colaboradores,
+      cursos: DB.cursos,
+      registros: DB.registros,
+      funcoesObrigatorias: DB.funcoesObrigatorias,
+      pares: DB.pares,
+      _atualizado: new Date().toISOString(),
+      _sistema: SK,
+    };
+    const res = await fetch('https://api.jsonbin.io/v3/b/' + SYNC_CONFIG.binId, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Master-Key': SYNC_CONFIG.apiKey,
+        'X-Bin-Versioning': 'false',
+      },
+      body: JSON.stringify(payload),
+    });
+    if (res.ok) {
+      showSyncStatus('✅ Salvo na nuvem', 'gn');
+    } else {
+      const errText = await res.text().catch(()=>'');
+      console.warn('THOR sync erro:', res.status, errText);
+      showSyncStatus('⚠️ Erro ' + res.status + ' ao salvar', 'yl');
+    }
+  } catch(e) {
+    showSyncStatus('⚠️ Sem conexão', 'yl');
+  }
+  isSyncing = false;
+}
+
+async function syncPull() {
+  if (!SYNC_CONFIG.enabled || !SYNC_CONFIG.binId || !SYNC_CONFIG.apiKey) return;
+  try {
+    showSyncStatus('🔄 Sincronizando...', 'mu');
+    const res = await fetch('https://api.jsonbin.io/v3/b/' + SYNC_CONFIG.binId + '/latest', {
+      headers: { 'X-Master-Key': SYNC_CONFIG.apiKey },
+    });
+    if (!res.ok) {
+      console.warn('THOR syncPull erro HTTP:', res.status);
+      showSyncStatus('⚠️ Erro ' + res.status, 'yl');
+      return;
+    }
+    const data = await res.json();
+    const p = data.record;
+
+    // Bin vazio ou sem dados → envia dados locais para inicializar a nuvem
+    if (!p || !p.colaboradores || p.colaboradores.length === 0) {
+      console.log('THOR: bin vazio na nuvem, enviando dados locais...');
+      showSyncStatus('📤 Inicializando nuvem...', 'mu');
+      await syncPush();
+      return;
+    }
+
+    // Verifica se os dados são mais recentes que o local
+    const localDate = DB._atualizado || '2000-01-01';
+    const cloudDate = p._atualizado  || '2000-01-02';
+
+    if (cloudDate > localDate) {
+      // Nuvem mais recente → atualiza local
+      DB.colaboradores       = p.colaboradores;
+      DB.cursos              = p.cursos              || DB.cursos;
+      DB.registros           = p.registros           || DB.registros;
+      DB.funcoesObrigatorias = p.funcoesObrigatorias || DB.funcoesObrigatorias;
+      DB.pares               = p.pares               || DB.pares;
+      DB._atualizado         = p._atualizado;
+      // Salva no localStorage SEM disparar novo syncPush
+      try { localStorage.setItem(SK, JSON.stringify(DB)); } catch(e) {}
+      renderAll();
+      showSyncStatus('✅ Atualizado da nuvem!', 'gn');
+    } else {
+      // Local mais recente ou igual → envia para nuvem
+      showSyncStatus('✅ Sincronizado', 'gn');
+    }
+  } catch(e) {
+    console.error('THOR syncPull exception:', e);
+    showSyncStatus('⚠️ Sem conexão', 'yl');
+  }
+}
+
+function showSyncStatus(msg, cls) {
+  const el = document.getElementById('syncStatus');
+  if (!el) return;
+  el.textContent = msg;
+  el.style.color = cls === 'gn' ? '#22c55e' : cls === 'rd' ? '#ef4444' : cls === 'yl' ? '#eab308' : '#7c859e';
+  clearTimeout(syncTimeout);
+  syncTimeout = setTimeout(() => { if(el) el.textContent = SYNC_CONFIG.enabled ? '☁️ Nuvem ativa' : '☁️ Nuvem não configurada'; el.style.color = '#7c859e'; }, 4000);
+}
+
+// Sobrescreve saveDB para também sincronizar
+// sync integrado no saveDB
+
+// Sincroniza ao abrir a página
+window.addEventListener('load', () => {
+  if (SYNC_CONFIG.enabled) setTimeout(syncPull, 2000);
+});
+
+function abrirConfSync() {
+  document.getElementById('mSync').classList.add('on');
+  document.getElementById('syncBinId').value = SYNC_CONFIG.binId;
+  document.getElementById('syncApiKey').value = SYNC_CONFIG.apiKey;
+  document.getElementById('syncEnabled').checked = SYNC_CONFIG.enabled;
+}
+
+function svConfSync() {
+  SYNC_CONFIG.binId   = document.getElementById('syncBinId').value.trim();
+  SYNC_CONFIG.apiKey  = document.getElementById('syncApiKey').value.trim();
+  SYNC_CONFIG.enabled = document.getElementById('syncEnabled').checked;
+  // Salva config no localStorage
+  try { localStorage.setItem(SK+'_sync', JSON.stringify(SYNC_CONFIG)); } catch(e) {}
+  cm('mSync');
+  if (SYNC_CONFIG.enabled) {
+    syncPull();
+    showSyncStatus('☁️ Nuvem ativa', 'gn');
+  }
+  toast('Configuração de nuvem salva!');
+}
+
+function carregarConfSync() {
+  try {
+    const s = localStorage.getItem(SK+'_sync');
+    if (s) {
+      const c = JSON.parse(s);
+      SYNC_CONFIG.binId   = c.binId   || '';
+      SYNC_CONFIG.apiKey  = c.apiKey  || '';
+      SYNC_CONFIG.enabled = c.enabled || false;
+    }
+  } catch(e) {}
+}
+
+function renderAll(){updHdr();rDash();}
+
+initDB();
+renderAll();
+</script>
+<!-- MODAL CONFIG NUVEM -->
+<div class="ov" id="mSync" onclick="if(event.target===this)cm('mSync')">
+<div class="modal" style="max-width:480px">
+  <div class="mtit">☁️ Sincronização em Nuvem</div>
+  <div style="font-size:12px;color:var(--mu);margin-bottom:16px;line-height:1.6">
+    Use o <strong style="color:var(--tx)">JSONBin.io</strong> para sincronizar entre computadores.<br>
+    1. Acesse <a href="https://jsonbin.io" target="_blank" style="color:var(--ac)">jsonbin.io</a> e crie conta gratuita<br>
+    2. Clique em <strong>+ Create Bin</strong> → cole <code>{}</code> → salve<br>
+    3. Copie o <strong>Bin ID</strong> e a <strong>Access Key</strong> abaixo
+  </div>
+  <div class="fg"><label>Bin ID</label><input class="fc" id="syncBinId" placeholder="6641234abc..."></div>
+  <div class="fg"><label>Access Key (X-Access-Key)</label><input class="fc" id="syncApiKey" placeholder="$2a$10$..."></div>
+  <div class="fg" style="flex-direction:row;align-items:center;gap:10px">
+    <input type="checkbox" id="syncEnabled" style="width:18px;height:18px;cursor:pointer">
+    <label for="syncEnabled" style="cursor:pointer;font-size:13px">Ativar sincronização automática</label>
+  </div>
+  <div style="display:flex;gap:10px;margin-top:16px">
+    <button class="btn bp" onclick="svConfSync()" style="flex:1">💾 Salvar configuração</button>
+    <button class="btn bs" onclick="syncPull()" style="flex:1">🔄 Sincronizar agora</button>
+    <button class="btn bd" onclick="cm('mSync')">Cancelar</button>
+  </div>
+</div></div>
+
+<div id="printArea"></div>
+
+</body>
+</html>
